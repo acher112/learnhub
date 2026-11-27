@@ -20,13 +20,22 @@ PDF_PAGES = {"free": 0, "sprint": 25, "pro": 60}
 ADMINS = {e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()}
 EXPECTED = {"mcq": 30, "tf": 15, "fill": 40, "match": 60, "sequence": 60}  # expected seconds per format
 
-db_url = os.getenv("DATABASE_URL", "sqlite:///./learnhub.db")
+db_url = os.getenv("DATABASE_URL")
+if not db_url:
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        db_url = "sqlite:////tmp/learnhub.db"
+    else:
+        db_url = "sqlite:///./learnhub.db"
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 connect_args = {"check_same_thread": False} if "sqlite" in db_url else {}
 engine = create_engine(db_url, connect_args=connect_args)
 Session_ = sessionmaker(bind=engine)
 Base = declarative_base()
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+INDEX_HTML = os.path.join(STATIC_DIR, "index.html")
 
 class User(Base):
     __tablename__ = "users"
@@ -804,7 +813,7 @@ def verify(code: str, s: Session = Depends(db)):
     if not c: return {"valid": False}
     return {"valid": True, "name": s.get(User, c.user_id).name, "competition": c.title, "rank": c.rank, "date": c.created.strftime("%d %B %Y"), "code": c.code}
 @app.get("/verify/{code}")
-def verify_page(code: str): return FileResponse("static/index.html")
+def verify_page(code: str): return FileResponse(INDEX_HTML)
 
 CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plans.json"))); PLANS = CFG["plans"]  # edit plans.json to change limits, prices, currencies
 PROVIDER = os.getenv("PAYMENTS_PROVIDER", "mock"); RANK = {"free": 0, "sprint": 1, "pro": 2, "squad": 3}
@@ -1277,15 +1286,15 @@ def top_users(by: str = "xp", u: User = Depends(need_admin), s: Session = Depend
 
 # ── ROUTE CATCH-ALLS FOR SPA ───────────────────────────────────────────────────
 @app.get("/mock-pay/{ref}")
-def mock_page(ref: str): return FileResponse("static/index.html")
+def mock_page(ref: str): return FileResponse(INDEX_HTML)
 
 @app.get("/challenge/{code}")
-def challenge_page(code: str): return FileResponse("static/index.html")
+def challenge_page(code: str): return FileResponse(INDEX_HTML)
 
 @app.get("/quiz/{slug}")
-def public_quiz_page(slug: str): return FileResponse("static/index.html")
+def public_quiz_page(slug: str): return FileResponse(INDEX_HTML)
 
 @app.get("/")
-def index(): return FileResponse("static/index.html")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+def index(): return FileResponse(INDEX_HTML)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
