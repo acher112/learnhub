@@ -20,7 +20,11 @@ PDF_PAGES = {"free": 0, "sprint": 25, "pro": 60}
 ADMINS = {e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()}
 EXPECTED = {"mcq": 30, "tf": 15, "fill": 40, "match": 60, "sequence": 60}  # expected seconds per format
 
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///./learnhub.db"))
+db_url = os.getenv("DATABASE_URL", "sqlite:///./learnhub.db")
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+connect_args = {"check_same_thread": False} if "sqlite" in db_url else {}
+engine = create_engine(db_url, connect_args=connect_args)
 Session_ = sessionmaker(bind=engine)
 Base = declarative_base()
 
