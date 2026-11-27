@@ -1,0 +1,2093 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LearnHub – International AI Learning & Competition</title>
+<meta name="description" content="AI-powered quizzes, international competitions, demographic leaderboards and global student networking.">
+<script>
+(function(){
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+</script>
+<style>
+/* LIGHT THEME (DEFAULT) */
+:root, html[data-theme="light"]{
+  --bg:#f8fafc;
+  --bg-grad:radial-gradient(1200px 600px at 10% -10%,#e0e7ff 0,transparent 60%),#f8fafc;
+  --card:#ffffff;
+  --card-grad:linear-gradient(180deg,#ffffff,#f8fafc);
+  --card-shadow:0 4px 20px -2px rgba(15,23,42,0.08),0 2px 6px -1px rgba(15,23,42,0.04);
+  --line:#e2e8f0;
+  --tx:#0f172a;
+  --mut:#64748b;
+  --input-bg:#ffffff;
+  --opt-bg:#f8fafc;
+  --opt-hover:#f1f5f9;
+  --a:#4f46e5;
+  --b:#0d9488;
+  --g:#16a34a;
+  --y:#d97706;
+  --r:#dc2626;
+  --o:#ea580c;
+  --green-bg:#ecfdf5;
+  --green-border:#a7f3d0;
+  --green-tx:#15803d;
+  --yellow-bg:#fffbeb;
+  --yellow-border:#fde68a;
+  --yellow-tx:#b45309;
+  --red-bg:#fef2f2;
+  --red-border:#fecaca;
+  --red-tx:#b91c1c;
+  --grey-bg:#f8fafc;
+  --grey-border:#e2e8f0;
+  --blue-bg:#eff6ff;
+  --blue-border:#bfdbfe;
+  --spotlight-bg:linear-gradient(135deg,#eef2ff,#f8fafc);
+  --spotlight-border:#c7d2fe;
+  --radar-poly:rgba(79,70,229,0.18);
+  --table-border:#f1f5f9;
+}
+
+/* DARK THEME */
+html[data-theme="dark"]{
+  --bg:#0b1020;
+  --bg-grad:radial-gradient(1200px 600px at 10% -10%,#1d2a63 0,transparent 60%),#0b1020;
+  --card:#141b34;
+  --card-grad:linear-gradient(180deg,#161e3a,#141b34);
+  --card-shadow:0 10px 30px rgba(0,0,0,0.45);
+  --line:#243056;
+  --tx:#e8ecff;
+  --mut:#8f9bc7;
+  --input-bg:#0e1430;
+  --opt-bg:#0e1430;
+  --opt-hover:#141b34;
+  --a:#6c7bff;
+  --b:#22d3b6;
+  --g:#22c55e;
+  --y:#f5b942;
+  --r:#ef4565;
+  --o:#f97316;
+  --green-bg:rgba(34,197,94,0.12);
+  --green-border:rgba(34,197,94,0.35);
+  --green-tx:#4ade80;
+  --yellow-bg:rgba(245,185,66,0.12);
+  --yellow-border:rgba(245,185,66,0.35);
+  --yellow-tx:#fbbf24;
+  --red-bg:rgba(239,69,101,0.12);
+  --red-border:rgba(239,69,101,0.35);
+  --red-tx:#f87171;
+  --grey-bg:rgba(143,155,199,0.08);
+  --grey-border:rgba(143,155,199,0.2);
+  --blue-bg:rgba(108,123,255,0.12);
+  --blue-border:rgba(108,123,255,0.35);
+  --spotlight-bg:linear-gradient(135deg,#1d2a63,#1a3050);
+  --spotlight-border:rgba(108,123,255,0.28);
+  --radar-poly:rgba(108,123,255,0.25);
+  --table-border:rgba(36,48,86,0.4);
+}
+
+*{box-sizing:border-box;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg-grad);color:var(--tx);min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:16px 20px}
+/* NAV */
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.logo{font-weight:800;font-size:22px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent;cursor:pointer;white-space:nowrap}
+#nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#nav-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+/* CARDS */
+.card{background:var(--card-grad);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:var(--card-shadow)}
+.card-sm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 14px;font-size:18px;color:var(--tx)}h3{margin:0 0 10px;font-size:15px;color:var(--tx)}
+/* INPUTS */
+input,select,textarea{width:100%;background:var(--input-bg);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:12px;margin:5px 0 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(79,70,229,0.12)}
+label{font-size:12px;color:var(--mut);font-weight:500}
+/* BUTTONS */
+button{background:linear-gradient(90deg,var(--a),#8b5cf6);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:600;cursor:pointer;font:inherit;font-size:14px}
+button:hover{opacity:.95}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+button.ghost:hover{border-color:var(--a);color:var(--a);background:var(--blue-bg)}
+button.danger{background:linear-gradient(90deg,var(--r),#c0392b)}
+button.sm{padding:6px 12px;font-size:13px}
+button:disabled{opacity:.5;cursor:not-allowed}
+/* GRID */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
+.stat{text-align:center;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow)}
+.stat b{font-size:28px;display:block;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}
+.stat span{color:var(--mut);font-size:12px}
+/* TILES */
+.tile{padding:12px 14px;border-radius:12px;margin:5px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px;border:1px solid transparent}
+.green{background:var(--green-bg);border-color:var(--green-border);color:var(--green-tx)}
+.yellow{background:var(--yellow-bg);border-color:var(--yellow-border);color:var(--yellow-tx)}
+.red{background:var(--red-bg);border-color:var(--red-border);color:var(--red-tx)}
+.grey{background:var(--grey-bg);border-color:var(--grey-border);color:var(--tx)}
+.blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--tx)}
+/* QUIZ */
+.opt{display:block;width:100%;text-align:left;background:var(--opt-bg);border:1px solid var(--line);color:var(--tx);margin:8px 0;padding:14px;border-radius:12px}
+.opt:hover{background:var(--opt-hover);border-color:var(--a)}
+.opt.sel{border-color:var(--b);background:var(--blue-bg)}
+.bar{height:6px;background:var(--line);border-radius:9px;margin-bottom:18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:9px;transition:width .3s}
+.mrow{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mrow select{width:55%;margin:4px 0}
+/* TEXT UTILS */
+.err{color:var(--r);font-size:14px;min-height:16px;margin:4px 0}
+.ok{color:var(--g)}.bad{color:var(--r)}.mut{color:var(--mut);font-size:13px}
+.rev{border-left:3px solid var(--line);padding-left:14px;margin:12px 0}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin:2px}
+.tag-g{background:var(--green-bg);color:var(--green-tx);border:1px solid var(--green-border)}
+.tag-y{background:var(--yellow-bg);color:var(--yellow-tx);border:1px solid var(--yellow-border)}
+.tag-r{background:var(--red-bg);color:var(--red-tx);border:1px solid var(--red-border)}
+.tag-b{background:var(--blue-bg);color:var(--a);border:1px solid var(--blue-border)}
+.tag-o{background:rgba(249,115,22,0.12);color:var(--o);border:1px solid rgba(249,115,22,0.3)}
+/* BADGE */
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.user-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.user-row:last-child{border-bottom:0}
+/* NOTIF BADGE */
+.notif-badge{position:relative;display:inline-block}
+.notif-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:var(--r);border-radius:50%;border:2px solid var(--bg)}
+/* RANK TABLE */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mut);font-size:12px;padding:10px;text-align:left;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--table-border)}
+tr:last-child td{border-bottom:0}
+tr.me td{background:var(--blue-bg);font-weight:600}
+/* PROGRESS RING */
+.prog{stroke-dasharray:251;stroke-dashoffset:var(--pct,0);transition:stroke-dashoffset .6s}
+/* SPOTLIGHT */
+.spotlight{background:var(--spotlight-bg);border:1px solid var(--spotlight-border);border-radius:16px;padding:18px;margin-bottom:14px}
+.spotlight h4{margin:0 0 4px;font-size:15px;color:var(--b)}
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:500;color:var(--mut);background:var(--card)}
+.tab:hover{border-color:var(--a);color:var(--a)}
+.tab.active{background:linear-gradient(90deg,var(--a),#8b5cf6);border-color:transparent;color:#fff}
+/* ADMIN SECTION */
+.admin-metric{text-align:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow)}
+.admin-metric b{font-size:32px;display:block;color:var(--tx)}
+.admin-metric small{color:var(--mut);font-size:12px}
+/* CHART BARS */
+.bar-chart{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 50px;align-items:center;gap:8px;font-size:13px}
+.bar-fill{height:8px;background:linear-gradient(90deg,var(--a),var(--b));border-radius:4px;min-width:4px}
+/* CHAT / TALKING SYSTEM */
+.chat-container{display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:480px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--card-shadow);margin-bottom:18px}
+.chat-sidebar{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
+.chat-sidebar-header{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.conv-list{overflow-y:auto;flex:1;max-height:420px}
+.conv-item{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:10px}
+.conv-item:hover{background:var(--opt-hover)}
+.conv-item.active{background:var(--blue-bg);border-left:3px solid var(--a)}
+.chat-main{display:flex;flex-direction:column;background:var(--card);min-height:400px}
+.chat-header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--card)}
+.chat-messages{flex:1;padding:16px;overflow-y:auto;max-height:360px;display:flex;flex-direction:column;gap:10px}
+.msg-bubble{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word}
+.msg-mine{align-self:flex-end;background:linear-gradient(90deg,var(--a),#8b5cf6);color:#fff;border-bottom-right-radius:4px}
+.msg-theirs{align-self:flex-start;background:var(--input-bg);border:1px solid var(--line);color:var(--tx);border-bottom-left-radius:4px}
+.msg-time{font-size:10px;opacity:.75;margin-top:4px;text-align:right}
+.chat-input-row{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:var(--card)}
+.chat-input-row input{margin:0;flex:1}
+@media(max-width:700px){.chat-container{grid-template-columns:1fr}.chat-sidebar{max-height:180px}}
+/* RESPONSIVE */
+@media(max-width:650px){.row,.row3{grid-template-columns:1fr}.grid,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+<nav>
+  <div class="logo" onclick="home()">🎓 LearnHub</div>
+  <div id="nav-right">
+    <div id="nav-links"></div>
+    <button class="ghost sm" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark mode" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:6px 12px;border-radius:10px;cursor:pointer">
+      <span id="theme-icon">🌙</span> <span id="theme-text">Dark</span>
+    </button>
+  </div>
+</nav>
+<div id="app"></div>
+</div>
+
+<script>
+// ═══════════════════════════════ STATE ════════════════════════════════════════
+let T = localStorage.t, U = null, PAGE = "";
+const $ = s => document.querySelector(s), app = () => document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+const norm = x => String(x).trim().toLowerCase();
+const fmt = v => Array.isArray(v) ? v.map(esc).join(' · ') : esc(v);
+
+// ═══════════════════════════════ API ═════════════════════════════════════════
+const api = async (p, m = 'GET', b, raw = false) => {
+  const r = await fetch('/api/' + p, {
+    method: m, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + T},
+    body: b ? JSON.stringify(b) : undefined
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.detail || 'Request failed'); e.code = r.status; throw e; }
+  return d;
+};
+
+// ═══════════════════════════════ ROUTER ══════════════════════════════════════
+function route() {
+  const path = location.pathname;
+  if (path.startsWith('/challenge/')) { guestChallenge(path.split('/challenge/')[1]); return; }
+  if (path.startsWith('/quiz/')) { guestPublicQuiz(path.split('/quiz/')[1]); return; }
+  if (path.startsWith('/verify/')) { verifyCert(path.split('/verify/')[1]); return; }
+  if (path.startsWith('/mock-pay/')) { mockPay(path.split('/mock-pay/')[1]); return; }
+  if (!T) { auth('login'); return; }
+  home();
+}
+
+// ═══════════════════════════════ NAV ═════════════════════════════════════════
+let UNREAD = 0;
+function renderNav() {
+  if (!U) { document.getElementById('nav-links').innerHTML = ''; return; }
+  document.getElementById('nav-links').innerHTML = `
+    <button class="ghost sm" onclick="home()">🏠 Home</button>
+    <button class="ghost sm" onclick="studyPage()">✨ Study</button>
+    <button class="ghost sm" onclick="official()">🏆 Compete</button>
+    <button class="ghost sm" onclick="board()">📊 Ranks</button>
+    <button class="ghost sm" onclick="comm()">💬 Community</button>
+    <button class="ghost sm" onclick="rewardsPage()">🎖 Rewards</button>
+    <button class="ghost sm" onclick="plansPage()">💎 Plans</button>
+    ${U.admin ? '<button class="ghost sm" onclick="adminPage()">⚙️ Admin</button>' : ''}
+    <span class="notif-badge"><button class="ghost sm" onclick="notifsPage()">🔔${UNREAD > 0 ? `<span class="notif-dot"></span>` : ''}</button></span>
+    <button class="ghost sm" onclick="profilePage()">👤 ${esc(U.name.split(' ')[0])}</button>
+    ${U.dev ? `<select onchange="plan(this.value)" style="width:auto;display:inline;padding:6px;margin:0 4px;border-radius:8px"><option disabled>Dev plan</option>${['free','sprint','pro'].map(p=>`<option ${p==U.plan?'selected':''}>${p}</option>`).join('')}</select>` : ''}
+    <button class="ghost sm" onclick="logout()">Out</button>
+  `;
+  updateThemeBtn();
+}
+
+async function refreshUnread() {
+  try { const d = await api('notifications'); UNREAD = d.unread; renderNav(); } catch {}
+}
+
+// ═══════════════════════════════ AUTH ════════════════════════════════════════
+function auth(mode = 'login') {
+  U = null; document.getElementById('nav-links').innerHTML = '';
+  updateThemeBtn();
+  const reg = mode === 'register';
+
+  // Build year options: current year - 5 down to current year - 80
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({length: 76}, (_,i) => thisYear - 5 - i);
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days = Array.from({length: 31}, (_,i) => i + 1);
+
+  app().innerHTML = `<div class="card" style="max-width:460px;margin:40px auto">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:36px">${reg ? '🎓' : '👋'}</div>
+      <h2 style="margin:6px 0">${reg ? 'Create your account' : 'Welcome back'}</h2>
+      <p class="mut" style="margin:0">${reg ? 'Join thousands of students worldwide' : 'Log in to continue learning'}</p>
+    </div>
+    ${reg ? `
+      <label>Full name</label>
+      <input id="n" placeholder="Your full name" autocomplete="name">
+
+      <div class="row">
+        <div><label>Country</label><input id="c" placeholder="e.g. Pakistan" autocomplete="country-name"></div>
+        <div><label>Grade / Class</label><input id="g" placeholder="e.g. 10"></div>
+      </div>
+
+      <label>Date of birth</label>
+      <div style="display:grid;grid-template-columns:2fr 2.5fr 2fr;gap:8px;margin:5px 0 4px">
+        <select id="bd" onchange="chkAge()">
+          <option value="">Day</option>
+          ${days.map(d=>`<option value="${d}">${d}</option>`).join('')}
+        </select>
+        <select id="bm" onchange="chkAge()">
+          <option value="">Month</option>
+          ${months.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('')}
+        </select>
+        <select id="by" onchange="chkAge()">
+          <option value="">Year</option>
+          ${years.map(y=>`<option value="${y}">${y}</option>`).join('')}
+        </select>
+      </div>
+      <div class="err" id="dob-err" style="margin-bottom:8px"></div>
+
+      <div id="pe" style="display:none;margin-bottom:4px">
+        <label>Parent / guardian email <span style="color:var(--r)">(required — you're under 16)</span></label>
+        <input id="pm" type="email" placeholder="parent@email.com">
+      </div>
+    ` : ''}
+
+    <label>Email</label>
+    <input id="e" type="email" placeholder="student@email.com" autocomplete="email">
+
+    <label>Password${reg ? ' <span class="mut">(8+ chars, letters &amp; numbers)</span>' : ''}</label>
+    <input id="p" type="password" autocomplete="${reg?'new-password':'current-password'}">
+
+    <div class="err" id="err"></div>
+    <button style="width:100%;margin-top:8px" onclick="doAuth(${reg})" id="authbtn">
+      ${reg ? '🎓 Create free account' : 'Log in →'}
+    </button>
+    <p class="mut" style="text-align:center;cursor:pointer;margin-top:16px" onclick="auth('${reg?'login':'register'}')">
+      ${reg ? 'Already have an account? <span style="color:var(--b)">Log in</span>' : "New here? <span style='color:var(--b)'>Create a free account</span>"}
+    </p>
+  </div>`;
+}
+
+function dobValue() {
+  const d = val('bd'), m = val('bm'), y = val('by');
+  if (!d || !m || !y) return '';
+  return `${y}-${m}-${String(d).padStart(2,'0')}`;
+}
+
+function chkAge() {
+  const dob = dobValue();
+  const errEl = document.getElementById('dob-err');
+  if (!dob) return;
+  const age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 86400000));
+  if (errEl) {
+    if (age < 13) errEl.textContent = 'You must be at least 13 to join.';
+    else errEl.textContent = '';
+  }
+  const pe = document.getElementById('pe');
+  if (pe) pe.style.display = (age >= 13 && age < 16) ? '' : 'none';
+}
+
+async function doAuth(reg) {
+  const btn = document.getElementById('authbtn') || $('button');
+  btn.disabled = true;
+  document.getElementById('err').textContent = '';
+
+  if (reg) {
+    // Validate DOB before submitting
+    const dob = dobValue();
+    const dobErr = document.getElementById('dob-err');
+    if (!dob) {
+      if (dobErr) dobErr.textContent = 'Please select your full date of birth.';
+      btn.disabled = false; return;
+    }
+    const age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 86400000));
+    if (age < 13) {
+      if (dobErr) dobErr.textContent = 'You must be at least 13 to join.';
+      btn.disabled = false; return;
+    }
+  }
+
+  try {
+    const d = await api(reg ? 'register' : 'login', 'POST', reg
+      ? {name:val('n'),country:val('c'),grade:val('g'),dob:dobValue(),parent_email:val('pm'),email:val('e'),password:val('p')}
+      : {email:val('e'),password:val('p')});
+    T = d.token; localStorage.t = T; U = d.user; history.replaceState(null,'','/'); home();
+  } catch(e) { document.getElementById('err').textContent = e.message; btn.disabled = false; }
+}
+
+async function logout() {
+  try { await api('logout','POST'); } catch {}
+  T = ''; localStorage.removeItem('t'); U = null; auth('login');
+}
+
+// ═══════════════════════════════ HOME DASHBOARD ═══════════════════════════════
+let TM = null, TM2 = 0, Q = null, Qi = 0, Answers = [], t0, SEQ = null;
+
+async function home() {
+  if (!T) { auth('login'); return; }
+  try { U = await api('me'); } catch { auth('login'); return; }
+  renderNav(); refreshUnread(); PAGE = 'home';
+  const [mastery, hist, an, spotl] = await Promise.all([
+    api('mastery'), api('history'), api('analytics'), api('spotlights').catch(()=>[])
+  ]);
+  const weak = mastery.filter(x => x.status === 'red');
+  const xpLvl = 1 + Math.floor(Math.sqrt((U.xp || 0) / 100));
+
+  app().innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${U.xp || 0}</b><span>Total XP</span></div>
+      <div class="stat"><b>Lv${xpLvl}</b><span>Level</span></div>
+      <div class="stat"><b>🔥 ${U.streak}</b><span>Day streak</span></div>
+      <div class="stat"><b>${hist.length}</b><span>Quizzes</span></div>
+    </div>
+
+    ${spotl.length ? `<div class="card"><h2>🏆 This Week's Champions</h2>
+      <div class="grid3">${spotl.map(s=>`<div class="spotlight">
+        <h4>${kindLabel(s.kind)}</h4>
+        <div style="font-weight:600">${esc(s.name)} ${s.frame ? frame_icon(s.frame) : ''}</div>
+        <div class="mut">${esc(s.country)} · ${esc(s.label)}</div>
+        ${s.note ? `<div style="font-size:13px;margin-top:6px;color:var(--tx)">${esc(s.note)}</div>` : ''}
+      </div>`).join('')}</div></div>` : ''}
+
+    <div class="grid">
+      <div class="card">
+        <h2>✨ AI Quiz Generator</h2>
+        <div class="row">
+          <div><label>Subject</label><input id="s" placeholder="Chemistry"></div>
+          <div><label>Topic</label><input id="t" placeholder="Isomerism"></div>
+        </div>
+        <div class="row">
+          <div><label>Difficulty</label><select id="d"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Ultra-Hard</option></select></div>
+          <div><label>Questions (3–15)</label><input id="q" type="number" value="5" min="3" max="15"></div>
+        </div>
+        <label>Paste notes (optional — quiz uses ONLY these)</label>
+        <textarea id="no" rows="3" placeholder="Paste your study notes here…"></textarea>
+        <label>Or upload a PDF (Exam Sprint / Scholar Pro)</label>
+        <input type="file" id="pf" accept=".pdf" onchange="uploadPdf(this)">
+        <div class="err" id="err"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="gb" onclick="genQuiz()" style="flex:1">Generate quiz</button>
+          ${weak.length ? `<button onclick="redeem()" style="flex:1;background:linear-gradient(90deg,var(--r),var(--o))">⚡ Redemption: ${esc(weak[0].topic)}</button>` : ''}
+        </div>
+        <div class="err" id="err2"></div>
+      </div>
+
+      <div class="card">
+        <h2>🗺️ Topic Mastery</h2>
+        ${mastery.length ? mastery.slice(0,8).map(x=>`
+          <div class="tile ${x.status}">
+            <span>${esc(x.subject)} › ${esc(x.topic)}</span>
+            <b>${x.status==='grey'?'Need data':x.accuracy+'%'}</b>
+          </div>`).join('') : '<p class="mut">Take a quiz to see your heatmap.</p>'}
+        ${mastery.length > 8 ? `<p class="mut" style="cursor:pointer" onclick="studyPage()">+${mastery.length-8} more topics →</p>` : ''}
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>📈 Analytics</h2>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div><div class="mut" style="margin-bottom:8px">Knowledge radar</div>${radar(an.subjects)}</div>
+          <div><div class="mut" style="margin-bottom:8px">Speed vs Accuracy</div>${quad(an.subjects)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📜 Recent Quizzes</h2>
+        ${hist.length ? hist.map(x=>`
+          <div class="tile grey">
+            <div><div>${esc(x.title)}</div><div class="mut">${x.subject} · ${x.date}</div></div>
+            <b>${x.score}/${x.total}</b>
+          </div>`).join('') : '<p class="mut">No quizzes yet. Generate your first one!</p>'}
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2 style="margin:0 0 4px">🤝 Global Student Network</h2>
+        <div class="mut">Connect with classmates and international peers, exchange insights, and chat directly.</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="ghost sm" onclick="comm('discover')">🔍 Discover Students</button>
+        <button class="sm" onclick="comm('chat')">💬 Chat &amp; Messages</button>
+      </div>
+    </div>
+  `;
+}
+
+function kindLabel(k) {
+  return {'student_week':'⭐ Student of the Week','national_champ':'🌍 National Champion','subject_champ':'📚 Subject Champion','top_mentor':'🤝 Top Mentor'}[k]||k;
+}
+function frame_icon(f) {
+  return {'bronze':'🥉','silver':'🥈','gold':'🥇','diamond':'💎','pro':'⭐'}[f]||'';
+}
+
+// ═══════════════════════════════ STUDY PAGE ═══════════════════════════════════
+async function studyPage() {
+  if (!U) return auth();
+  PAGE = 'study';
+  const [mastery, hist] = await Promise.all([api('mastery'), api('history')]);
+  const weak = mastery.filter(x => x.status==='red');
+  const green = mastery.filter(x => x.status==='green');
+  const yellow = mastery.filter(x => x.status==='yellow');
+
+  app().innerHTML = `
+    <h2>✨ AI Study Hub</h2>
+    <div class="grid">
+      <div class="card">
+        <h2>Generate a Quiz</h2>
+        <div class="row"><div><label>Subject</label><input id="s" placeholder="e.g. Physics"></div>
+        <div><label>Topic</label><input id="t" placeholder="e.g. Newton's Laws"></div></div>
+        <label>Grade / curriculum</label><input id="gr" value="${esc(U.grade)}" placeholder="e.g. 10 or IGCSE">
+        <div class="row">
+          <div><label>Difficulty</label><select id="d"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Ultra-Hard</option></select></div>
+          <div><label>Questions</label><input id="q" type="number" value="5" min="3" max="15"></div>
+        </div>
+        <label>Notes (optional)</label>
+        <textarea id="no" rows="4" placeholder="Paste your study notes here…"></textarea>
+        <label>Or upload PDF (Exam Sprint / Pro)</label>
+        <input type="file" accept=".pdf" onchange="uploadPdf(this)">
+        <div class="err" id="err"></div>
+        <button id="gb" onclick="genQuiz()" style="width:100%">Generate quiz</button>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>🗺️ Full Mastery Map</h2>
+          ${mastery.length ? `
+            <div class="tile green" style="justify-content:flex-start;gap:10px"><span>🟢 Mastered</span><b>${green.length}</b></div>
+            <div class="tile yellow" style="justify-content:flex-start;gap:10px"><span>🟡 Developing</span><b>${yellow.length}</b></div>
+            <div class="tile red" style="justify-content:flex-start;gap:10px"><span>🔴 Weak</span><b>${weak.length}</b></div>
+            ${mastery.map(x=>`
+              <div class="tile ${x.status}">
+                <span><b>${esc(x.subject)}</b> › ${esc(x.topic)}</span>
+                <span>${x.status==='grey'?'—':x.accuracy+'% ('+x.attempts+' attempts)'}</span>
+              </div>`).join('')}
+          ` : '<p class="mut">Take some quizzes to build your mastery map.</p>'}
+        </div>
+
+        ${weak.length ? `<div class="card" style="border-color:var(--r)44">
+          <h2>⚡ Weakness Redemption</h2>
+          <p class="mut">Your AI coach has identified ${weak.length} weak topic${weak.length>1?'s':''}. Get a targeted quiz to fix them.</p>
+          ${weak.map(w=>`
+            <div class="tile red">
+              <div><div>${esc(w.subject)} › ${esc(w.topic)}</div><div class="mut">${w.accuracy}% accuracy over ${w.attempts} attempts</div></div>
+              <button class="sm" onclick="redeemTopic('${esc(w.subject)}','${esc(w.topic)}')">Fix it ⚡</button>
+            </div>`).join('')}
+          <div class="err" id="err2"></div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📜 Quiz History</h2>
+      ${hist.length ? `<table><thead><tr><th>Quiz</th><th>Subject</th><th>Score</th><th>Date</th></tr></thead><tbody>
+        ${hist.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.subject)}</td><td><b>${x.score}/${x.total}</b></td><td class="mut">${x.date}</td></tr>`).join('')}
+      </tbody></table>` : '<p class="mut">No quiz history yet.</p>'}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════ QUIZ PLAYER ══════════════════════════════════
+async function genQuiz() {
+  const gb = document.getElementById('gb'); if(gb) gb.disabled = true;
+  const err = document.getElementById('err'); if(err) err.textContent = '';
+  try {
+    const qz = await api('quiz/generate','POST',{
+      subject: val('s'), topic: val('t'), grade: val('gr')||U.grade,
+      difficulty: val('d'), count: +val('q'), notes: val('no')
+    });
+    history.pushState(null,'','/');
+    playQuiz(qz);
+  } catch(e) {
+    upgrade(err, e);
+    if(gb) { gb.disabled = false; }
+  }
+}
+
+async function redeem() {
+  try { playQuiz(await api('redemption','POST')); }
+  catch(e) { upgrade(document.getElementById('err2'), e); }
+}
+
+async function redeemTopic(sub, top) {
+  try { playQuiz(await api('quiz/generate','POST',{subject:sub,topic:top,grade:U.grade,difficulty:'Medium',count:5,kind:'redemption'})); }
+  catch(e) { upgrade(document.getElementById('err2'), e); }
+}
+
+function stripAnswers(qz) {
+  return {...qz, questions: qz.questions.map(q=>({...q,answer:undefined,explanation:undefined}))};
+}
+
+function playQuiz(qz, official = false) {
+  Q = qz; Qi = 0; Answers = []; SEQ = null;
+  Q.off = official;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = Q.questions[Qi]; t0 = Date.now(); SEQ = q.items ? [...q.items] : null;
+  let body = '';
+  if (q.type === 'fill') body = `<input id="fa" placeholder="Your answer" style="font-size:16px">`;
+  else if (q.type === 'match') body = q.left.map(l=>`
+    <div class="mrow" style="margin:8px 0">
+      <span style="flex:1">${esc(l)}</span>
+      <select class="ms" style="width:50%;margin:0">${q.right.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select>
+    </div>`).join('');
+  else if (q.type === 'sequence') body = `<div class="mut" style="margin-bottom:8px">Drag or use arrows to arrange in correct order</div><div id="sq"></div>`;
+  else body = (q.options||[]).map(o=>`<button class="opt" onclick="pickOpt(this)">${esc(o)}</button>`).join('');
+
+  app().innerHTML = `
+    <div class="card" style="max-width:720px;margin:0 auto">
+      <div class="mut">${esc(Q.title)} · Q${Qi+1}/${Q.questions.length} <span id="tl" style="float:right;color:var(--y)"></span></div>
+      <div class="bar"><i id="prog" style="width:${Qi/Q.questions.length*100}%"></i></div>
+      <span class="tag tag-b">${esc(q.type||'mcq').toUpperCase()}</span>
+      ${q.topic ? `<span class="tag tag-o">${esc(q.topic)}</span>` : ''}
+      <h2 style="margin-top:12px">${esc(q.question)}</h2>
+      ${body}
+      <div style="display:flex;gap:8px;margin-top:14px">
+        ${Qi > 0 ? '' : ''}
+        <button onclick="nextQ()" style="flex:1">${Qi+1 === Q.questions.length ? '📤 Submit' : 'Next →'}</button>
+      </div>
+    </div>`;
+  if (SEQ) drawSeq();
+  // Start timer for official quizzes
+  if (Q.off && Q.dl && !TM2) {
+    TM2 = 1; clearInterval(TM);
+    TM = setInterval(() => {
+      const left = Math.round((Q.dl - Date.now()) / 1000);
+      const el = document.getElementById('tl');
+      if (el) el.textContent = '⏱ ' + Math.max(left, 0) + 's';
+      if (left <= 0) { clearInterval(TM); while(Qi < Q.questions.length-1) { Answers.push({r:'',s:0}); Qi++; } nextQ(); }
+    }, 500);
+  }
+}
+
+function pickOpt(b) { document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); }
+function drawSeq() {
+  document.getElementById('sq').innerHTML = SEQ.map((x,k)=>`
+    <div class="tile grey" style="margin:4px 0">
+      <span>${k+1}. ${esc(x)}</span>
+      <span>
+        <button class="ghost sm" onclick="mvSeq(${k},-1)">↑</button>
+        <button class="ghost sm" onclick="mvSeq(${k},1)" style="margin-left:4px">↓</button>
+      </span>
+    </div>`).join('');
+}
+function mvSeq(k,d) { const j=k+d; if(j<0||j>=SEQ.length) return; [SEQ[k],SEQ[j]]=[SEQ[j],SEQ[k]]; drawSeq(); }
+
+async function nextQ() {
+  const q = Q.questions[Qi]; let r;
+  if (q.type === 'match') r = [...document.querySelectorAll('.ms')].map(x=>x.value);
+  else if (q.type === 'sequence') r = SEQ;
+  else { const f = document.getElementById('fa'), s = document.querySelector('.opt.sel'); r = f ? f.value : (s ? s.textContent : ''); }
+  Answers.push({r, s: Math.round((Date.now()-t0)/1000)});
+  Qi++;
+  if (Qi < Q.questions.length) { renderQuestion(); return; }
+  clearInterval(TM); TM2 = 0;
+  const ep = Q.off ? `official/${Q.id}/submit` : `quiz/${Q.id}/submit`;
+  const x = await api(ep, 'POST', {answers: Answers});
+  showResult(x);
+}
+
+function showResult(x) {
+  const pct = Math.round((x.score / x.total) * 100);
+  const color = pct >= 80 ? 'var(--g)' : pct >= 50 ? 'var(--y)' : 'var(--r)';
+  app().innerHTML = `
+    <div class="card" style="max-width:720px;margin:0 auto">
+      <div style="text-align:center;padding:20px 0">
+        <div style="font-size:48px">${pct===100?'🏆':pct>=80?'⭐':pct>=50?'📈':'💪'}</div>
+        <div style="font-size:36px;font-weight:800;color:${color}">${x.score}/${x.total}</div>
+        <div style="font-size:18px;color:var(--mut)">${pct}% accuracy</div>
+        ${x.xp ? `<div class="ok" style="margin-top:8px">+${x.xp} XP 🔥 Streak: ${x.streak}</div>` : ''}
+        ${x.points != null ? `<div style="color:var(--y);margin-top:4px">+${x.points} rank points</div>` : ''}
+        ${x.note ? `<div class="ok" style="margin-top:8px">${esc(x.note)}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        <button onclick="home()" class="ghost" style="flex:1">🏠 Dashboard</button>
+        <button onclick="shareResult(${x.score},${x.total})" class="ghost" style="flex:1">🔗 Challenge friends</button>
+      </div>
+      ${x.review.map(v=>`
+        <div class="rev">
+          <b>${esc(v.question)}</b><br>
+          <span class="${v.correct?'ok':'bad'}">Your answer: ${fmt(v.yours)||'—'}</span>
+          ${!v.correct ? `<br>Correct: <b>${fmt(v.answer)}</b>` : ''}
+          ${v.explanation ? `<br><span class="mut">${esc(v.explanation)}</span>` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
+function shareResult(score, total) {
+  // Trigger challenge creation for the last quiz
+  if (!Q) return;
+  challengesPage(Q.id);
+}
+
+// ═══════════════════════════════ PDF UPLOAD ═══════════════════════════════════
+async function uploadPdf(el) {
+  const f = el.files[0]; if (!f) return;
+  const err = document.getElementById('err'); if(err) err.textContent = 'Reading PDF…';
+  const fd = new FormData(); fd.append('file', f);
+  const r = await fetch('/api/extract',{method:'POST',headers:{Authorization:'Bearer '+T},body:fd});
+  const d = await r.json();
+  if (!r.ok) { upgrade(err,{message:d.detail,code:r.status}); el.value=''; return; }
+  const ta = document.getElementById('no'); if(ta) ta.value = d.text;
+  if(err) err.textContent = `✓ Loaded ${d.pages} pages`;
+}
+
+// ═══════════════════════════════ UPGRADE PROMPT ═══════════════════════════════
+function upgrade(el, e) {
+  if (!el) return;
+  if (e.code === 402) {
+    el.innerHTML = `${esc(e.message)} <a href="#" style="color:var(--b)" onclick="plansPage();return false">See plans →</a>`;
+  } else {
+    el.textContent = e.message;
+  }
+}
+
+// ═══════════════════════════════ OFFICIAL QUIZZES ════════════════════════════
+async function official() {
+  if (!U) return auth();
+  PAGE = 'official';
+  const quizzes = await api('official');
+  const live = quizzes.filter(x=>x.status==='live');
+  const upcoming = quizzes.filter(x=>x.status==='upcoming');
+  const done = quizzes.filter(x=>x.status==='done');
+  const closed = quizzes.filter(x=>x.status==='closed');
+
+  app().innerHTML = `
+    <h2>🏆 Official Quizzes & Competitions</h2>
+    <div class="tabs">
+      <div class="tab active" onclick="tabSwitch(this,'live')">🟢 Live (${live.length})</div>
+      <div class="tab" onclick="tabSwitch(this,'upcoming')">🔜 Upcoming (${upcoming.length})</div>
+      <div class="tab" onclick="tabSwitch(this,'done')">✅ Completed (${done.length})</div>
+      <div class="tab" onclick="tabSwitch(this,'closed')">🔒 Closed (${closed.length})</div>
+    </div>
+    <div id="live-tab">${renderQuizList(live, true)}</div>
+    <div id="upcoming-tab" style="display:none">${renderQuizList(upcoming, false)}</div>
+    <div id="done-tab" style="display:none">${renderQuizList(done, false, true)}</div>
+    <div id="closed-tab" style="display:none">${renderQuizList(closed, false)}</div>
+  `;
+}
+
+function tabSwitch(el, id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
+  ['live','upcoming','done','closed'].forEach(t => {
+    const el = document.getElementById(t+'-tab'); if(el) el.style.display = t===id ? '' : 'none';
+  });
+}
+
+function renderQuizList(list, canStart = false, showScore = false) {
+  if (!list.length) return '<p class="mut">Nothing here yet.</p>';
+  return list.map(o=>`
+    <div class="card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-weight:600">${esc(o.title)}</div>
+          <div class="mut">${esc(o.subject)} · Grade ${esc(o.grade||'All')} · ${esc(o.country||'Global')} · ${o.minutes} min · ${o.total} Qs</div>
+          <div class="mut">Opens: ${new Date(o.start).toLocaleString()} · Closes: ${new Date(o.end).toLocaleString()}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          ${showScore && o.score!=null ? `<span class="tag tag-g">${o.score}/${o.total} · ${o.points}pts</span>` : ''}
+          ${canStart ? `<button class="sm" onclick="startOfficial(${o.id})">Start →</button>` : ''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function startOfficial(oid) {
+  try {
+    const qz = await api(`official/${oid}/start`, 'POST');
+    Q = {...qz, off: true, dl: Date.now() + qz.seconds_left * 1000};
+    Qi = 0; Answers = []; SEQ = null; TM2 = 0;
+    renderQuestion();
+  } catch(e) { alert(e.message); }
+}
+
+// ═══════════════════════════════ LEADERBOARDS ══════════════════════════════════
+async function board() {
+  if (!U) return auth();
+  PAGE = 'board';
+  app().innerHTML = `
+    <h2>📊 Leaderboards</h2>
+    <div class="card">
+      <div class="row3" style="margin-bottom:12px">
+        <div><label>Subject</label><input id="lsub" placeholder="All subjects" oninput="loadBoard()"></div>
+        <div><label>Grade</label><input id="lgr" placeholder="All grades" oninput="loadBoard()"></div>
+        <div><label>Country</label><input id="lco" placeholder="All countries" oninput="loadBoard()"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="all" checked onchange="loadBoard()"> All time</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="month" onchange="loadBoard()"> Month</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="week" onchange="loadBoard()"> Week</label>
+      </div>
+      <div id="board-body"><p class="mut">Loading…</p></div>
+    </div>
+    <div class="grid">
+      <div class="card" id="country-board"><p class="mut">Loading country board…</p></div>
+    </div>
+  `;
+  loadBoard(); loadCountryBoard();
+}
+
+async function loadBoard() {
+  const sub = val('lsub'), gr = val('lgr'), co = val('lco');
+  const period = document.querySelector('input[name="lp"]:checked')?.value || 'all';
+  try {
+    const d = await api(`leaderboard?subject=${encodeURIComponent(sub)}&grade=${encodeURIComponent(gr)}&country=${encodeURIComponent(co)}&period=${period}`);
+    const el = document.getElementById('board-body'); if(!el) return;
+    if (d.me) el.innerHTML = `<div class="card-sm blue" style="margin-bottom:12px">📍 Your rank: <b>#${d.me.rank}</b> · Need <b>${d.me.need}</b> more points to reach the rank above you.</div>`;
+    else el.innerHTML = '';
+    el.innerHTML += `<table><thead><tr><th>#</th><th>Student</th><th>Country</th><th>Grade</th><th>Points</th></tr></thead><tbody>
+      ${d.rows.map(r=>`<tr ${r.me?'class="me"':''}><td><b>${rankIcon(r.rank)}</b></td><td>${esc(r.name)}</td><td>${esc(r.country||'—')}</td><td>${esc(r.grade||'—')}</td><td><b>${r.points.toLocaleString()}</b></td></tr>`).join('')}
+    </tbody></table>`;
+  } catch(e) { const el = document.getElementById('board-body'); if(el) el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+async function loadCountryBoard() {
+  const rows = await api('leaderboard/countries');
+  const el = document.getElementById('country-board'); if(!el) return;
+  el.innerHTML = `<h2>🌍 Country Rankings</h2>
+    <table><thead><tr><th>#</th><th>Country</th><th>Participants</th><th>Avg Points</th></tr></thead><tbody>
+      ${rows.slice(0,20).map((r,i)=>`<tr><td><b>${rankIcon(i+1)}</b></td><td>${esc(r.country)}</td><td>${r.participants}</td><td><b>${r.avg.toLocaleString()}</b></td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+function rankIcon(r) { return r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r; }
+
+// ═══════════════════════════════ COMMUNITY ════════════════════════════════════
+let ACTIVE_CHAT_USER = null;
+let CHAT_INTERVAL = null;
+
+async function comm(defaultTab = 'discover', targetChatId = null) {
+  if (!U) return auth();
+  PAGE = 'community';
+  clearInterval(CHAT_INTERVAL);
+
+  const [twins, conns, groups] = await Promise.all([
+    api('twins').catch(e => ({error: e.message})),
+    api('connections').catch(e => ({error: e.message})),
+    api('groups').catch(e => ({error: e.message}))
+  ]);
+
+  const incCount = conns?.incoming?.length || 0;
+
+  app().innerHTML = `
+    <h2>💬 Global Student Community & Networking</h2>
+    <div class="tabs">
+      <div class="tab ${defaultTab==='discover'?'active':''}" onclick="commTab(this,'discover')">🔍 Discover Students</div>
+      <div class="tab ${defaultTab==='chat'?'active':''}" onclick="commTab(this,'chat')">💬 Chat &amp; Messages</div>
+      <div class="tab ${defaultTab==='twins'?'active':''}" onclick="commTab(this,'twins')">🤝 Study Twins</div>
+      <div class="tab ${defaultTab==='connects'?'active':''}" onclick="commTab(this,'connects')">👥 Connections ${incCount>0?`<span class="tag tag-r" style="font-size:10px;padding:2px 6px">${incCount}</span>`:''}</div>
+      <div class="tab ${defaultTab==='groups'?'active':''}" onclick="commTab(this,'groups')">🏫 Groups</div>
+      <div class="tab ${defaultTab==='challenges'?'active':''}" onclick="commTab(this,'challenges')">⚡ Challenges</div>
+      <div class="tab ${defaultTab==='public'?'active':''}" onclick="commTab(this,'public')">🌐 Public Quizzes</div>
+    </div>
+    <div id="comm-discover" style="${defaultTab==='discover'?'':'display:none'}">${renderDiscover()}</div>
+    <div id="comm-chat" style="${defaultTab==='chat'?'':'display:none'}"><p class="mut">Loading chat...</p></div>
+    <div id="comm-twins" style="${defaultTab==='twins'?'':'display:none'}">${renderTwins(twins)}</div>
+    <div id="comm-connects" style="${defaultTab==='connects'?'':'display:none'}">${renderConnections(conns)}</div>
+    <div id="comm-groups" style="${defaultTab==='groups'?'':'display:none'}">${renderGroups(groups)}</div>
+    <div id="comm-challenges" style="display:none"><div id="ch-body"><p class="mut">Loading…</p></div></div>
+    <div id="comm-public" style="display:none"><div id="pub-body"><p class="mut">Loading…</p></div></div>
+  `;
+
+  if (defaultTab === 'discover') loadDiscoverStudents();
+  else if (defaultTab === 'chat') loadChatSystem(targetChatId);
+}
+
+function commTab(el, id) {
+  clearInterval(CHAT_INTERVAL);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  ['discover','chat','twins','connects','groups','challenges','public'].forEach(t=>{
+    const d = document.getElementById('comm-'+t); if(d) d.style.display = t===id?'':'none';
+  });
+  if (id === 'discover') loadDiscoverStudents();
+  if (id === 'chat') loadChatSystem();
+  if (id === 'challenges') loadMyChallenges();
+  if (id === 'public') loadPublicQuizzes();
+}
+
+// ── DISCOVER STUDENTS ──────────────────────────────────────────────────────────
+function renderDiscover() {
+  return `
+    <div class="card">
+      <h2>🔍 Discover Students Worldwide</h2>
+      <p class="mut">Find study buddies and peers by name, grade, or country. Send connection requests to unlock direct messaging!</p>
+      <div class="row3" style="margin-bottom:12px">
+        <div><label>Search name / keyword</label><input id="d-query" placeholder="Type a name..." oninput="loadDiscoverStudents()"></div>
+        <div><label>Grade / Curriculum</label><input id="d-grade" placeholder="e.g. 10 or IGCSE" oninput="loadDiscoverStudents()"></div>
+        <div><label>Country</label><input id="d-country" placeholder="e.g. Pakistan, UK..." oninput="loadDiscoverStudents()"></div>
+      </div>
+      <div id="discover-list"><p class="mut">Loading students...</p></div>
+    </div>
+  `;
+}
+
+async function loadDiscoverStudents() {
+  const el = document.getElementById('discover-list');
+  if (!el) return;
+  const q = val('d-query'), gr = val('d-grade'), co = val('d-country');
+  try {
+    const students = await api(`students/discover?q=${encodeURIComponent(q)}&grade=${encodeURIComponent(gr)}&country=${encodeURIComponent(co)}`);
+    if (!students.length) {
+      el.innerHTML = `<div class="card-sm" style="text-align:center;padding:26px"><p class="mut">No students found matching your filters. Make sure the other user is registered!</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="grid">${students.map(v => {
+      let actionBtn = '';
+      if (v.status === 'connected') {
+        actionBtn = `<button class="sm" onclick="openChatWith(${v.id},'${esc(v.name)}')">💬 Chat</button>`;
+      } else if (v.status === 'pending_sent') {
+        actionBtn = `<span class="tag tag-y">⏳ Request Sent</span>`;
+      } else if (v.status === 'pending_received') {
+        actionBtn = `<div style="display:flex;gap:4px">
+          <button class="sm" onclick="respond(${v.cid},true)">✓ Accept</button>
+          <button class="sm ghost" onclick="respond(${v.cid},false)">✗</button>
+        </div>`;
+      } else {
+        actionBtn = `<button class="sm" onclick="sendConnectPrompt(${v.id},'${esc(v.name)}')">+ Connect</button>`;
+      }
+      return `
+        <div class="card-sm">
+          <div class="user-row" style="border:0;padding:0 0 10px">
+            <div class="avatar">${v.frame ? frame_icon(v.frame) : '🎓'}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;display:flex;align-items:center;gap:6px">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.name)}</span>
+                ${v.title ? `<span class="tag tag-b" style="font-size:10px">${esc(v.title)}</span>` : ''}
+              </div>
+              <div class="mut">${esc(v.country || 'Global')} · Grade ${esc(v.grade || '—')}</div>
+            </div>
+          </div>
+          ${v.bio ? `<div class="mut" style="font-size:13px;margin-bottom:8px;line-height:1.4">${esc(v.bio)}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+            <span class="mut" style="font-size:12px">⚡ ${v.xp} XP · 🔥 ${v.streak}d</span>
+            ${actionBtn}
+          </div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  } catch(e) {
+    el.innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
+
+// ── DIRECT MESSAGING / TALKING SYSTEM ──────────────────────────────────────────
+async function loadChatSystem(preferredUserId = null) {
+  const el = document.getElementById('comm-chat');
+  if (!el) return;
+  clearInterval(CHAT_INTERVAL);
+  try {
+    const convs = await api('messages/conversations');
+    if (!convs.length) {
+      el.innerHTML = `
+        <div class="card" style="text-align:center;padding:40px 20px">
+          <div style="font-size:48px;margin-bottom:12px">💬</div>
+          <h2>Direct Talking &amp; Chat</h2>
+          <p class="mut" style="max-width:480px;margin:auto auto 18px">
+            You can chat directly with your connected Study Buddies! Send a connection request to a student, and once accepted, you can message each other anytime here.
+          </p>
+          <button onclick="commTab(document.querySelectorAll('.tab')[0],'discover')">🔍 Discover Students to Connect</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (preferredUserId) {
+      ACTIVE_CHAT_USER = preferredUserId;
+    } else if (!ACTIVE_CHAT_USER || !convs.some(c => c.friend.id === ACTIVE_CHAT_USER)) {
+      ACTIVE_CHAT_USER = convs[0].friend.id;
+    }
+
+    el.innerHTML = `
+      <div class="chat-container">
+        <div class="chat-sidebar">
+          <div class="chat-sidebar-header">
+            <span>Study Buddies (${convs.length})</span>
+            <button class="ghost sm" onclick="commTab(document.querySelectorAll('.tab')[0],'discover')" style="padding:4px 8px;font-size:11px">+ Find</button>
+          </div>
+          <div class="conv-list">
+            ${convs.map(c => `
+              <div class="conv-item ${c.friend.id === ACTIVE_CHAT_USER ? 'active' : ''}" onclick="selectConversation(${c.friend.id})">
+                <div class="avatar" style="width:36px;height:36px;font-size:16px">${c.friend.frame ? frame_icon(c.friend.frame) : '🎓'}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:600;display:flex;justify-content:space-between;align-items:center">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.friend.name)}</span>
+                    <span class="mut" style="font-size:10px">${c.last_message.time ? c.last_message.time.split(' ').slice(2).join('') || c.last_message.time : ''}</span>
+                  </div>
+                  <div class="mut" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                    ${c.unread > 0 ? `<b>${esc(c.last_message.body)}</b>` : esc(c.last_message.body)}
+                  </div>
+                </div>
+                ${c.unread > 0 ? `<span class="tag tag-r" style="font-size:10px;padding:2px 6px">${c.unread}</span>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="chat-main" id="chat-active-panel">
+          <p class="mut" style="padding:20px">Loading conversation...</p>
+        </div>
+      </div>
+    `;
+
+    loadActiveMessages();
+    CHAT_INTERVAL = setInterval(() => {
+      if (PAGE === 'community' && document.getElementById('chat-active-panel') && ACTIVE_CHAT_USER) {
+        pollActiveMessages();
+      } else {
+        clearInterval(CHAT_INTERVAL);
+      }
+    }, 3500);
+
+  } catch(e) {
+    el.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function selectConversation(friendId) {
+  ACTIVE_CHAT_USER = friendId;
+  document.querySelectorAll('.conv-item').forEach(el => el.classList.remove('active'));
+  loadActiveMessages();
+}
+
+async function loadActiveMessages() {
+  const panel = document.getElementById('chat-active-panel');
+  if (!panel || !ACTIVE_CHAT_USER) return;
+  try {
+    const data = await api(`messages/${ACTIVE_CHAT_USER}`);
+    const f = data.friend;
+    panel.innerHTML = `
+      <div class="chat-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="width:38px;height:38px;font-size:18px">${f.frame ? frame_icon(f.frame) : '🎓'}</div>
+          <div>
+            <div style="font-weight:700">${esc(f.name)} ${f.title ? `<span class="tag tag-b" style="font-size:10px">${esc(f.title)}</span>` : ''}</div>
+            <div class="mut" style="font-size:12px">${esc(f.country || 'Global')} · Grade ${esc(f.grade || '—')} · ${f.xp} XP</div>
+          </div>
+        </div>
+        <button class="ghost sm" onclick="blockUser(${f.id})">Block</button>
+      </div>
+      <div class="chat-messages" id="chat-msg-box">
+        ${data.messages.length ? data.messages.map(m => `
+          <div class="msg-bubble ${m.mine ? 'msg-mine' : 'msg-theirs'}">
+            <div>${esc(m.body)}</div>
+            <div class="msg-time">${m.time}</div>
+          </div>
+        `).join('') : `<div style="text-align:center;padding:40px" class="mut">No messages yet. Say hello to ${esc(f.name)}! 👋</div>`}
+      </div>
+      <div class="chat-input-row">
+        <input id="chat-input" placeholder="Type a message to ${esc(f.name)}..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="sm" onclick="sendMessage()">Send 💬</button>
+      </div>
+    `;
+    const box = document.getElementById('chat-msg-box');
+    if (box) box.scrollTop = box.scrollHeight;
+    const inp = document.getElementById('chat-input');
+    if (inp) inp.focus();
+  } catch(e) {
+    panel.innerHTML = `<p class="err" style="padding:20px">${esc(e.message)}</p>`;
+  }
+}
+
+async function pollActiveMessages() {
+  if (!ACTIVE_CHAT_USER) return;
+  try {
+    const data = await api(`messages/${ACTIVE_CHAT_USER}`);
+    const box = document.getElementById('chat-msg-box');
+    if (!box) return;
+    const isAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = data.messages.length ? data.messages.map(m => `
+      <div class="msg-bubble ${m.mine ? 'msg-mine' : 'msg-theirs'}">
+        <div>${esc(m.body)}</div>
+        <div class="msg-time">${m.time}</div>
+      </div>
+    `).join('') : `<div style="text-align:center;padding:40px" class="mut">No messages yet. Say hello! 👋</div>`;
+    if (isAtBottom) box.scrollTop = box.scrollHeight;
+  } catch {}
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('chat-input');
+  if (!inp || !ACTIVE_CHAT_USER) return;
+  const body = inp.value.trim();
+  if (!body) return;
+  inp.value = '';
+  try {
+    await api(`messages/${ACTIVE_CHAT_USER}`, 'POST', {body});
+    loadActiveMessages();
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+function openChatWith(friendId, friendName) {
+  comm('chat', friendId);
+}
+
+async function sendConnectPrompt(toId, name) {
+  const reason = prompt(`Send connection request to ${name}?\nAdd a personal note (optional):`, 'Let\'s connect and study together!') || 'Study partner connection';
+  if (reason !== null) {
+    await sendConnect(toId, reason);
+  }
+}
+
+function renderTwins(d) {
+  if (d.error) return `<div class="card"><p class="err">${esc(d.error)}</p></div>`;
+  if (!d.length) return `<div class="card"><p class="mut">No Study Twin recommendations yet. Take more quizzes to build your profile!</p></div>`;
+  return `<div class="grid">${d.map(v=>`
+    <div class="card-sm">
+      <div class="user-row" style="border:0;padding:0 0 10px">
+        <div class="avatar">🎓</div>
+        <div><div style="font-weight:600">${esc(v.name)}</div>
+          <div class="mut">${esc(v.country)} · Grade ${esc(v.grade)}</div></div>
+      </div>
+      <div class="mut" style="font-size:13px;margin-bottom:10px">${esc(v.reason)}</div>
+      <button class="sm" onclick="sendConnectPrompt(${v.id},'${esc(v.name)}')">+ Connect</button>
+    </div>`).join('')}</div>`;
+}
+
+function renderConnections(d) {
+  if (d.error) return `<div class="card"><p class="err">${esc(d.error)}</p></div>`;
+  return `
+    ${d.incoming?.length ? `<div class="card"><h2>📬 Incoming Requests (${d.incoming.length})</h2>
+      ${d.incoming.map(v=>`<div class="user-row">
+        <div class="avatar">${v.frame ? frame_icon(v.frame) : '🎓'}</div>
+        <div style="flex:1"><div style="font-weight:700">${esc(v.name)}</div>
+          <div class="mut">${esc(v.country || 'Global')} · Grade ${esc(v.grade || '—')} · ${esc(v.reason||'Connection request')}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="sm" onclick="respond(${v.cid},true)">✓ Accept</button>
+          <button class="sm ghost" onclick="respond(${v.cid},false)">✗ Decline</button>
+        </div>
+      </div>`).join('')}
+    </div>` : ''}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="margin:0">👥 Study Connections (${d.friends?.length||0})</h2>
+        <button class="sm ghost" onclick="commTab(document.querySelectorAll('.tab')[0],'discover')">+ Find More Students</button>
+      </div>
+      ${d.friends?.length ? d.friends.map(v=>`
+        <div class="user-row">
+          <div class="avatar">${v.frame ? frame_icon(v.frame) : '🎓'}</div>
+          <div style="flex:1">
+            <div style="font-weight:700">${esc(v.name)} ${v.title ? `<span class="tag tag-b" style="font-size:10px">${esc(v.title)}</span>` : ''}</div>
+            <div class="mut">${esc(v.country || 'Global')} · Grade ${esc(v.grade || '—')} · ⚡ ${v.xp} XP</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="sm" onclick="openChatWith(${v.id},'${esc(v.name)}')">💬 Chat</button>
+            <button class="sm ghost" onclick="blockUser(${v.id})">Block</button>
+          </div>
+        </div>`).join('') : `<p class="mut">No study buddies connected yet. Check the <b>🔍 Discover Students</b> tab to send your first connection request!</p>`}
+    </div>`;
+}
+
+function renderGroups(d) {
+  if (d.error) return `<div class="card"><p class="err">${esc(d.error)}</p></div>`;
+  const owned = d.filter ? d.filter(g=>g.owner_id===U?.id) : [];
+  return `<div class="card">
+    <h2>💬 Discussion Groups</h2>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <input id="gname" placeholder="Group name" style="flex:1;margin:0">
+      <input id="gsub" placeholder="Subject" style="width:150px;margin:0">
+      <button class="sm" onclick="createGroup()">+ Create</button>
+    </div>
+    <div class="err" id="gerr"></div>
+    ${Array.isArray(d) ? d.map(g=>`
+      <div class="card-sm" style="cursor:pointer" onclick="openGroup(${g.id},'${esc(g.name)}')">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:600">${esc(g.name)}</div>
+            <div class="mut">${esc(g.subject||'General')} · ${g.members} members</div>
+          </div>
+          ${g.member ? '<span class="tag tag-g">Joined</span>' : `<button class="sm" onclick="event.stopPropagation();joinGroup(${g.id})">Join</button>`}
+        </div>
+      </div>`).join('') : '<p class="mut">No groups yet.</p>'}
+  </div>`;
+}
+
+async function sendConnect(toId, reason = '') {
+  try { await api('connect','POST',{to_id:toId,reason}); alert('Connection request sent!'); }
+  catch(e) { alert(e.message); }
+}
+
+async function respond(cid, accept) {
+  try { await api(`connect/${cid}/respond`,'POST',{accept}); comm(); }
+  catch(e) { alert(e.message); }
+}
+
+async function blockUser(uid) {
+  if (!confirm('Block this user?')) return;
+  try { await api('block','POST',{user_id:uid}); comm(); }
+  catch(e) { alert(e.message); }
+}
+
+async function createGroup() {
+  const name = val('gname'), sub = val('gsub');
+  try { await api('groups','POST',{name,subject:sub,kind:'group'}); comm(); }
+  catch(e) { document.getElementById('gerr').textContent = e.message; }
+}
+
+async function joinGroup(gid) {
+  try { await api(`groups/${gid}/join`,'POST'); comm(); }
+  catch(e) { alert(e.message); }
+}
+
+async function openGroup(gid, name) {
+  const posts = await api(`groups/${gid}/posts`).catch(e=>{alert(e.message);return[];});
+  app().innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button class="ghost sm" onclick="comm()">← Back</button>
+      <h2 style="margin:0">${esc(name)}</h2>
+    </div>
+    <div class="card" style="max-width:720px">
+      <div id="posts-body">
+        ${posts.length ? posts.map(p=>`
+          <div class="card-sm" id="post-${p.id}">
+            ${p.parent ? `<div class="mut" style="font-size:12px">↳ reply</div>` : ''}
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="avatar" style="width:32px;height:32px;font-size:14px">🎓</div>
+              <div style="flex:1">
+                <div><b>${esc(p.name)}</b> <span class="mut">${p.time}</span> ${p.accepted?'<span class="tag tag-g">✓ Best Answer</span>':''}</div>
+                <div style="margin-top:4px">${esc(p.body)}</div>
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:6px">
+              <button class="sm ghost" onclick="showReply(${p.id})">Reply</button>
+              ${!p.parent && p.uid !== U.id ? `<button class="sm ghost" onclick="acceptAnswer(${p.id},${gid})">✓ Best answer</button>` : ''}
+              <button class="sm ghost" onclick="reportPost(${p.id})">Report</button>
+            </div>
+          </div>`).join('') : '<p class="mut">No posts yet. Be the first to post!</p>'}
+      </div>
+      <div id="reply-box" style="margin-top:14px">
+        <textarea id="ptext" rows="3" placeholder="Share a question or insight…"></textarea>
+        <input type="hidden" id="preply" value="">
+        <div class="err" id="perr"></div>
+        <button onclick="submitPost(${gid})">Post</button>
+      </div>
+    </div>`;
+}
+
+function showReply(pid) {
+  document.getElementById('ptext').focus();
+  document.getElementById('preply').value = pid;
+  document.getElementById('ptext').placeholder = 'Write your reply…';
+}
+
+async function submitPost(gid) {
+  const body = val('ptext'), pid = val('preply');
+  try {
+    await api(`groups/${gid}/posts`,'POST',{body,parent_id:pid?+pid:null});
+    openGroup(gid,'Group');
+  } catch(e) { document.getElementById('perr').textContent = e.message; }
+}
+
+async function acceptAnswer(pid, gid) {
+  try { await api(`posts/${pid}/accept`,'POST'); openGroup(gid,'Group'); }
+  catch(e) { alert(e.message); }
+}
+
+async function reportPost(pid) {
+  const reason = prompt('Reason for report?');
+  if (reason) await api('report','POST',{kind:'post',target_id:pid,reason}).catch(e=>alert(e.message));
+}
+
+// ═══════════════════════════════ CHALLENGES ═══════════════════════════════════
+async function challengesPage(quizId) {
+  if (!U) return auth();
+  PAGE = 'challenges';
+  const my = await api('my_challenges').catch(()=>[]);
+
+  app().innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button class="ghost sm" onclick="comm()">← Back</button>
+      <h2 style="margin:0">⚡ Challenge Links</h2>
+    </div>
+    ${quizId ? `<div class="card">
+      <h2>Create a challenge from your last quiz</h2>
+      <div class="row">
+        <div><label>Expires in (days)</label><input id="cdays" type="number" value="7" min="1" max="30"></div>
+        <div><label>Max attempts</label><input id="cmax" type="number" value="20" min="1" max="100"></div>
+      </div>
+      <div class="err" id="cerr"></div>
+      <button onclick="createChallenge(${quizId})">Generate challenge link</button>
+      <div id="clink" style="margin-top:14px"></div>
+    </div>` : ''}
+    <div class="card">
+      <h2>Your Active Challenges</h2>
+      ${my.length ? my.map(c=>`
+        <div class="tile ${c.active?'blue':'grey'}">
+          <div>
+            <div style="font-weight:600">${esc(c.title)}</div>
+            <div class="mut">${c.uses}/${c.max_uses} attempts · Expires ${c.expires}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="sm ghost" onclick="copyLink('/challenge/${c.code}')">📋 Copy</button>
+            <button class="sm ghost" onclick="showChallengeResults('${c.code}')">Results</button>
+          </div>
+        </div>`).join('') : '<p class="mut">No challenge links yet. Generate a quiz and share it!</p>'}
+    </div>
+  `;
+}
+
+async function createChallenge(qid) {
+  try {
+    const d = await api('challenge/create','POST',{quiz_id:qid,days:+val('cdays'),max_uses:+val('cmax')});
+    const link = location.origin + d.url;
+    document.getElementById('clink').innerHTML = `
+      <div class="tile green"><span>🔗 ${esc(link)}</span>
+      <button class="sm" onclick="copyLink('${d.url}')">📋 Copy</button></div>
+      <p class="mut">Share this link with classmates. They can take the quiz without signing up!</p>`;
+  } catch(e) { document.getElementById('cerr').textContent = e.message; }
+}
+
+function copyLink(url) {
+  navigator.clipboard.writeText(location.origin + url);
+  alert('Link copied to clipboard!');
+}
+
+async function showChallengeResults(code) {
+  const d = await api(`challenge/${code}/results`).catch(e=>{alert(e.message);return null;});
+  if (!d) return;
+  const html = `<div class="card"><h2>Results: ${esc(d.title)}</h2>
+    <table><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th></tr></thead><tbody>
+      ${d.results.map((r,i)=>`<tr><td>${rankIcon(i+1)}</td><td>${esc(r.name)}</td><td><b>${r.score}/${r.total}</b></td><td class="mut">${r.time}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  app().insertAdjacentHTML('beforeend', html);
+}
+
+// ═══════════════════════════════ PUBLIC QUIZ BROWSER ═════════════════════════
+async function loadPublicQuizzes() {
+  const el = document.getElementById('pub-body'); if(!el) return;
+  const rows = await api('public/quizzes').catch(()=>[]);
+  el.innerHTML = `<div class="card"><h2>🌐 Published Quizzes</h2>
+    <p class="mut">Browse quizzes shared by students from around the world.</p>
+    ${rows.length ? rows.map(r=>`
+      <div class="tile blue" style="cursor:pointer" onclick="window.open('/quiz/${r.slug}','_blank')">
+        <div>
+          <div style="font-weight:600">${esc(r.subject)} · ${esc(r.topic)}</div>
+          <div class="mut">Grade ${esc(r.grade)} · ${esc(r.difficulty)}</div>
+        </div>
+        <button class="sm" onclick="event.stopPropagation();window.open('/quiz/${r.slug}','_blank')">Take quiz →</button>
+      </div>`).join('') : '<p class="mut">No public quizzes yet. Take a quiz and publish it!</p>'}
+  </div>`;
+}
+
+async function loadMyChallenges() {
+  const el = document.getElementById('ch-body'); if(!el) return;
+  const my = await api('my_challenges').catch(()=>[]);
+  el.innerHTML = `<div class="card"><h2>⚡ Your Challenge Links</h2>
+    <p class="mut">Create a challenge after completing a quiz to share with friends.</p>
+    ${my.length ? my.map(c=>`
+      <div class="tile ${c.active?'blue':'grey'}">
+        <div>
+          <div style="font-weight:600">${esc(c.title)}</div>
+          <div class="mut">${c.uses}/${c.max_uses} attempts · Expires ${c.expires}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="sm ghost" onclick="copyLink('/challenge/${c.code}')">📋 Copy</button>
+          <button class="sm ghost" onclick="showChallengeResults('${c.code}')">📊 Results</button>
+        </div>
+      </div>`).join('') : '<p class="mut">No challenge links yet.</p>'}
+  </div>`;
+}
+
+// ═══════════════════════════════ GUEST: CHALLENGE ════════════════════════════
+async function guestChallenge(code) {
+  document.getElementById('nav-links').innerHTML = `<button class="ghost sm" onclick="auth('register')">🎓 Join LearnHub</button>`;
+  let ch;
+  try { ch = await api(`challenge/${code}`); }
+  catch(e) { app().innerHTML = `<div class="card" style="max-width:500px;margin:40px auto;text-align:center"><h2>❌ Challenge expired</h2><p class="mut">${esc(e.message)}</p><button onclick="auth('register')">Join LearnHub</button></div>`; return; }
+
+  app().innerHTML = `<div class="card" style="max-width:600px;margin:20px auto">
+    <h2>⚡ Challenge: ${esc(ch.title)}</h2>
+    <p class="mut">${ch.questions.length} questions · ${ch.uses}/${ch.max_uses} attempts taken · Expires ${ch.expires}</p>
+    <label>Your name</label><input id="gname" placeholder="Enter your name to track results">
+    <button onclick="startGuestChallenge('${code}',${JSON.stringify(ch.questions).replace(/</g,'\\u003c')})" style="width:100%;margin-top:8px">Start challenge →</button>
+    <p class="mut" style="text-align:center;margin-top:12px"><a href="#" style="color:var(--b)" onclick="auth('register');return false">Create a free account to track your progress →</a></p>
+  </div>`;
+}
+
+function startGuestChallenge(code, questions) {
+  const name = val('gname') || 'Guest';
+  Q = {id: code, title: 'Challenge', questions, off: false};
+  Qi = 0; Answers = []; SEQ = null;
+  // Override nextQ to submit to challenge endpoint
+  window._guestChallengeCode = code;
+  window._guestName = name;
+  renderQuestion();
+  // Patch nextQ for guest
+  window._origNextQ = nextQ;
+  window.nextQ = async () => {
+    const q = Q.questions[Qi]; let r;
+    if (q.type === 'match') r = [...document.querySelectorAll('.ms')].map(x=>x.value);
+    else if (q.type === 'sequence') r = SEQ;
+    else { const f = document.getElementById('fa'), s = document.querySelector('.opt.sel'); r = f ? f.value : (s ? s.textContent : ''); }
+    Answers.push({r, s: Math.round((Date.now()-t0)/1000)});
+    Qi++;
+    if (Qi < Q.questions.length) { renderQuestion(); return; }
+    const x = await fetch(`/api/challenge/${code}/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:Answers,guest_name:name})}).then(r=>r.json());
+    showResult(x);
+    if (x.register_prompt) {
+      app().insertAdjacentHTML('beforeend',`<div class="card" style="max-width:600px;margin:0 auto;border-color:var(--b)44;text-align:center">
+        <h2>🎓 Save your result!</h2>
+        <p class="mut">Create a free account to track your performance, compete internationally and join the global student community.</p>
+        <button onclick="auth('register')" style="width:100%">Create free account →</button>
+      </div>`);
+    }
+  };
+}
+
+// ═══════════════════════════════ GUEST: PUBLIC QUIZ ══════════════════════════
+async function guestPublicQuiz(slug) {
+  document.getElementById('nav-links').innerHTML = `<button class="ghost sm" onclick="auth('register')">🎓 Join LearnHub</button>`;
+  let pq;
+  try { pq = await api(`public/quiz/${slug}`); }
+  catch(e) { app().innerHTML = `<div class="card" style="max-width:500px;margin:40px auto;text-align:center"><h2>❌ Not found</h2></div>`; return; }
+
+  // Show SEO-friendly preview then allow taking
+  document.title = `${pq.title} – LearnHub`;
+  app().innerHTML = `<div class="card" style="max-width:600px;margin:20px auto">
+    <span class="tag tag-b">${esc(pq.difficulty)}</span>
+    <span class="tag tag-o">${esc(pq.subject)}</span>
+    ${pq.grade ? `<span class="tag tag-g">Grade ${esc(pq.grade)}</span>` : ''}
+    <h2 style="margin-top:10px">${esc(pq.title)}</h2>
+    <p class="mut">Topic: ${esc(pq.topic)} · ${pq.questions.length} questions</p>
+    <button onclick="takePublicQuiz(${JSON.stringify(pq).replace(/</g,'\\u003c')})" style="width:100%;margin-top:8px">Take this quiz →</button>
+    <p class="mut" style="text-align:center;margin-top:12px"><a href="#" style="color:var(--b)" onclick="auth('register');return false">Join LearnHub to track your performance →</a></p>
+  </div>`;
+}
+
+function takePublicQuiz(pq) {
+  Q = {id: pq.quiz_id, title: pq.title, questions: pq.questions, off: false};
+  Qi = 0; Answers = []; SEQ = null; renderQuestion();
+}
+
+// ═══════════════════════════════ CERT VERIFY ════════════════════════════════
+async function verifyCert(code) {
+  document.getElementById('nav-links').innerHTML = `<button class="ghost sm" onclick="auth('login')">Log in</button>`;
+  const d = await api(`verify/${code}`).catch(()=>({valid:false}));
+  app().innerHTML = `<div class="card" style="max-width:500px;margin:40px auto;text-align:center">
+    ${d.valid ? `
+      <div style="font-size:48px">🏆</div>
+      <h2 style="color:var(--g)">✓ Valid Certificate</h2>
+      <p><b>${esc(d.name)}</b></p>
+      <p>${esc(d.competition)}</p>
+      <p class="tag tag-g">#${d.rank} Place</p>
+      <p class="mut">${d.date} · Code: ${d.code}</p>
+    ` : `<div style="font-size:48px">❌</div><h2 style="color:var(--r)">Invalid Certificate</h2>`}
+    <button onclick="auth('login')" class="ghost" style="margin-top:14px">Go to LearnHub</button>
+  </div>`;
+}
+
+// ═══════════════════════════════ MOCK PAY ════════════════════════════════════
+async function mockPay(ref) {
+  if (!T) { auth('login'); return; }
+  U = await api('me').catch(()=>null);
+  if (!U) { auth('login'); return; }
+  renderNav();
+  const info = await api(`mock/${ref}`).catch(e=>({error:e.message}));
+  if (info.error) { app().innerHTML = `<div class="card" style="max-width:450px;margin:40px auto"><p class="err">${esc(info.error)}</p></div>`; return; }
+  app().innerHTML = `<div class="card" style="max-width:450px;margin:40px auto">
+    <h2>🛒 Test Checkout</h2>
+    <div class="card-sm">
+      <div>${esc(info.item)}</div>
+      <div style="font-size:24px;font-weight:800;margin-top:8px">${info.currency} ${info.amount}</div>
+      ${info.status !== 'pending' ? `<div class="tag tag-g">${esc(info.status)}</div>` : ''}
+    </div>
+    ${info.status === 'pending' ? `
+      <button onclick="confirmPay('${ref}',true)" style="width:100%;margin-bottom:8px">✓ Confirm payment</button>
+      <button onclick="confirmPay('${ref}',false)" class="ghost" style="width:100%">✗ Simulate failure</button>
+    ` : `<button onclick="plansPage()" style="width:100%">View your plan →</button>`}
+  </div>`;
+}
+
+async function confirmPay(ref, ok) {
+  const d = await api('mock/confirm','POST',{ref,ok});
+  if (d.status === 'paid') { alert('Payment confirmed! Welcome to your plan.'); U = await api('me'); history.replaceState(null,'','/'); plansPage(); }
+  else { alert('Payment failed (simulated).'); history.replaceState(null,'','/'); plansPage(); }
+}
+
+// ═══════════════════════════════ REWARDS ══════════════════════════════════════
+async function rewardsPage() {
+  if (!U) return auth();
+  PAGE = 'rewards';
+  const d = await api('rewards');
+  const prog = 100 - d.pct;
+  app().innerHTML = `
+    <h2>🎖 Achievements & Rewards</h2>
+    <div class="grid">
+      <div class="card">
+        <h2>Level Progress</h2>
+        <div style="text-align:center;padding:16px 0">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="60" fill="none" stroke="var(--line)" stroke-width="12"/>
+            <circle cx="70" cy="70" r="60" fill="none" stroke="url(#xpgrad)" stroke-width="12"
+              stroke-dasharray="377" stroke-dashoffset="${377-377*d.pct/100}" stroke-linecap="round"
+              transform="rotate(-90 70 70)"/>
+            <defs><linearGradient id="xpgrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--a)"/><stop offset="100%" stop-color="var(--b)"/></linearGradient></defs>
+            <text x="70" y="62" text-anchor="middle" fill="var(--tx)" font-size="22" font-weight="800">Lv${d.level}</text>
+            <text x="70" y="82" text-anchor="middle" fill="var(--mut)" font-size="11">${d.xp} XP</text>
+          </svg>
+        </div>
+        <div class="stats">
+          ${Object.entries(d.kinds).map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k} XP</span></div>`).join('')}
+        </div>
+        <div class="tile grey"><span>🔥 Streak</span><b>${d.streak} days</b></div>
+        <div class="tile grey"><span>⚡ XP Multiplier</span><b>${d.mult}x</b></div>
+        <div class="tile grey"><span>🤝 Mentor Karma</span><b>${d.karma}</b></div>
+      </div>
+
+      <div class="card">
+        <h2>🏷️ Profile Customization</h2>
+        <label>Title</label>
+        <select id="ti" onchange="equipTitle(this.value)">
+          <option value="">— No title —</option>
+          ${d.titles.map(t=>`<option ${t===d.title?'selected':''}>${esc(t)}</option>`).join('')}
+        </select>
+        <label>Frame</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          ${d.frames.map(f=>`<div onclick="equipFrame('${f}')" style="padding:10px 16px;border-radius:10px;border:2px solid ${f===d.frame?'var(--b)':'var(--line)'};cursor:pointer;text-align:center">
+            ${frame_icon(f)}<div class="mut" style="font-size:11px;margin-top:4px">${f}</div>
+          </div>`).join('')}
+        </div>
+        ${d.credits.length ? `
+          <h3 style="margin-top:16px">🎁 AI Credit Grants</h3>
+          ${d.credits.map(c=>`<div class="tile green"><span>${esc(c.reason)}</span><b>+${c.amount} quizzes · Exp ${c.expires}</b></div>`).join('')}` : ''}
+        ${d.certs.length ? `
+          <h3 style="margin-top:16px">🏆 Certificates</h3>
+          ${d.certs.map(c=>`<div class="tile blue"><span>${esc(c.title)} · #${c.rank} Place</span>
+            <a href="/verify/${c.code}" target="_blank" class="sm" style="text-decoration:none;color:var(--b)">View →</a>
+          </div>`).join('')}` : ''}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏅 All Achievements</h2>
+      <div class="grid3">
+        ${d.ach.map(a=>`<div class="card-sm ${a.earned?'':''}">
+          <div style="font-size:24px">${a.earned?'✅':'🔒'}</div>
+          <div style="font-weight:600;margin-top:4px">${esc(a.title)}</div>
+          <div class="mut">${esc(a.desc)}</div>
+          <div><span class="tag ${a.earned?'tag-g':'tag-b'}">${esc(a.cat)}</span></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function equipTitle(t) {
+  try { await api('equip','POST',{title:t}); U.title=t; }
+  catch(e) { alert(e.message); }
+}
+
+async function equipFrame(f) {
+  try { await api('equip','POST',{frame:f}); U.frame=f; rewardsPage(); }
+  catch(e) { alert(e.message); }
+}
+
+// ═══════════════════════════════ PLANS ═══════════════════════════════════════
+async function plansPage() {
+  if (!U) return auth();
+  PAGE = 'plans';
+  const b = await api('billing');
+  const squad = await api('squad').catch(()=>null);
+
+  app().innerHTML = `
+    <h2>💎 Plans & Billing</h2>
+    <div class="card" style="border-color:var(--b)44">
+      <h2>Your current plan</h2>
+      <div class="tile blue"><span><b>${esc(b.name||b.plan)}</b></span>
+        <span>${b.expires ? `Expires ${b.expires} ${b.auto_renew?'(auto-renews)':'(no renewal)'}` : 'Free plan'}</span></div>
+      <div class="tile grey"><span>AI quota</span><b>${b.quota.used}/${b.quota.limit} ${b.quota.label}</b></div>
+      ${b.credits > 0 ? `<div class="tile green"><span>🎁 Bonus AI credits</span><b>${b.credits} remaining</b></div>` : ''}
+      ${b.expires ? `<button class="ghost sm" onclick="cancelPlan()" style="margin-top:10px">Cancel auto-renewal</button>` : ''}
+    </div>
+
+    <div class="grid">
+      ${b.items.map(item=>`<div class="card" style="position:relative">
+        <h2>${esc(item.label)}</h2>
+        <p class="mut">${esc(item.blurb)}</p>
+        <div style="font-size:28px;font-weight:800;margin:12px 0">${b.currency} ${item.price}</div>
+        <button onclick="checkout('${item.item}')" style="width:100%">Get this plan</button>
+      </div>`).join('')}
+    </div>
+
+    ${squad ? `<div class="card">
+      <h2>🏫 Study Squad</h2>
+      ${squad.owned ? `
+        <p class="mut">Your squad (${squad.owned.length}/${squad.seats} seats)</p>
+        ${squad.owned.map(m=>`<div class="tile grey"><span>${esc(m.name)} <span class="tag ${m.status==='owner'?'tag-b':'tag-g'}">${m.status}</span></span>
+          <span>${m.xp} XP · ${m.points} pts ${m.me?'(you)':''}
+            ${!m.me && m.status==='active'?`<button class="sm danger" onclick="removeSquad(${m.id})">Remove</button>`:''}</span>
+        </div>`).join('')}
+        ${squad.owned.length < squad.seats ? `
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <input id="sqemail" placeholder="Friend's email" style="flex:1;margin:0">
+            <button class="sm" onclick="inviteSquad()">Invite</button>
+          </div>
+          <div class="err" id="sqerr"></div>` : ''}
+      ` : squad.joined ? `<p class="mut">You're in <b>${esc(squad.joined)}</b>'s squad. <button class="sm ghost" onclick="leaveSquad()">Leave</button></p>`
+      : squad.invites.length ? squad.invites.map(inv=>`<div class="tile blue"><span>Invitation from ${esc(inv.owner)}</span>
+        <button class="sm" onclick="acceptSquad(${inv.squad_id})">Accept</button></div>`).join('') : '<p class="mut">No squad yet.</p>'}
+    </div>` : ''}
+
+    <div class="card">
+      <h2>🧾 Payment History</h2>
+      ${b.history.length ? `<table><thead><tr><th>Date</th><th>Item</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+        ${b.history.map(h=>`<tr><td class="mut">${h.date}</td><td>${esc(h.label)}</td><td>${h.currency} ${h.amount}</td>
+          <td><span class="tag ${h.status==='paid'?'tag-g':h.status==='failed'?'tag-r':'tag-y'}">${h.status}</span></td></tr>`).join('')}
+      </tbody></table>` : '<p class="mut">No payment history yet.</p>'}
+    </div>
+  `;
+}
+
+async function checkout(item) {
+  try { const d = await api('checkout','POST',{item}); location.href = d.url; }
+  catch(e) { alert(e.message); }
+}
+
+async function cancelPlan() {
+  if (!confirm('Stop auto-renewal? You keep access until the period ends.')) return;
+  await api('billing/cancel','POST'); plansPage();
+}
+
+async function inviteSquad() {
+  try { await api('squad/invite','POST',{email:val('sqemail')}); plansPage(); }
+  catch(e) { document.getElementById('sqerr').textContent = e.message; }
+}
+
+async function acceptSquad(id) {
+  await api('squad/accept','POST',{squad_id:id}); plansPage();
+}
+
+async function leaveSquad() {
+  if (!confirm('Leave the squad?')) return;
+  await api('squad/leave','POST'); plansPage();
+}
+
+async function removeSquad(uid) {
+  await api('squad/remove','POST',{user_id:uid}); plansPage();
+}
+
+// ═══════════════════════════════ PROFILE ══════════════════════════════════════
+async function profilePage() {
+  if (!U) return auth();
+  PAGE = 'profile';
+  app().innerHTML = `
+    <h2>👤 My Profile</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="user-row" style="border:0;padding-bottom:16px">
+          <div class="avatar" style="width:72px;height:72px;font-size:32px">${U.frame ? frame_icon(U.frame) : '🎓'}</div>
+          <div>
+            <div style="font-weight:800;font-size:20px">${esc(U.name)} ${U.title ? `<span class="tag tag-b">${esc(U.title)}</span>` : ''}</div>
+            <div class="mut">${esc(U.country)} · Grade ${esc(U.grade)} · ${esc(U.plan.toUpperCase())}</div>
+            <div class="mut">${U.xp} XP · 🔥 ${U.streak} day streak</div>
+          </div>
+        </div>
+        <label>Bio (max 200 chars)</label>
+        <textarea id="bio" rows="3" maxlength="200">${esc(U.bio||'')}</textarea>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <input type="checkbox" id="disc" ${U.discoverable?'checked':''}>
+          <label for="disc" style="font-size:14px;color:var(--tx)">Allow students to discover me (Study Twins, etc.)</label>
+        </div>
+        <label style="margin-top:12px;display:block">Theme appearance</label>
+        <div style="display:flex;gap:8px;margin:6px 0 16px">
+          <button type="button" class="ghost sm" id="theme-btn-light" onclick="setTheme('light')" style="flex:1">☀️ Light</button>
+          <button type="button" class="ghost sm" id="theme-btn-dark" onclick="setTheme('dark')" style="flex:1">🌙 Dark</button>
+        </div>
+        <button onclick="saveProfile()">Save profile</button>
+        <div class="err" id="perr"></div>
+      </div>
+      <div class="card">
+        <h2>📊 My Stats</h2>
+        <div class="tile grey"><span>Plan</span><b>${esc(U.plan.toUpperCase())}</b></div>
+        <div class="tile grey"><span>XP</span><b>${U.xp}</b></div>
+        <div class="tile grey"><span>Streak</span><b>🔥 ${U.streak} days</b></div>
+        <div class="tile grey"><span>Admin</span><b>${U.admin ? 'Yes' : 'No'}</b></div>
+      </div>
+    </div>
+  `;
+  updateThemeBtn();
+}
+
+async function saveProfile() {
+  const bio = val('bio'), disc = document.getElementById('disc')?.checked;
+  try { U = await api('profile','POST',{bio,discoverable:disc}); alert('Profile updated!'); }
+  catch(e) { document.getElementById('perr').textContent = e.message; }
+}
+
+// ═══════════════════════════════ NOTIFICATIONS ════════════════════════════════
+async function notifsPage() {
+  if (!U) return auth();
+  PAGE = 'notifs';
+  const [notifs, prefs] = await Promise.all([api('notifications'), api('notifications/prefs')]);
+  await api('notifications/read','POST');
+  UNREAD = 0; renderNav();
+
+  app().innerHTML = `
+    <h2>🔔 Notifications</h2>
+    <div class="grid">
+      <div class="card">
+        ${notifs.items.length ? notifs.items.map(n=>`
+          <div class="card-sm ${n.read?'':'blue'}" style="margin-bottom:8px">
+            <div style="font-weight:600">${esc(n.title)}</div>
+            <div class="mut">${esc(n.body)}</div>
+            <div class="mut" style="font-size:12px;margin-top:4px">${n.time}</div>
+          </div>`).join('') : '<p class="mut">No notifications yet.</p>'}
+      </div>
+      <div class="card">
+        <h2>Notification Preferences</h2>
+        ${Object.entries(prefs).map(([k,v])=>`
+          <div class="tile grey">
+            <span style="text-transform:capitalize">${k}</span>
+            <input type="checkbox" ${v?'checked':''} onchange="togglePref('${k}',this.checked)">
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function togglePref(key, val2) {
+  const prefs = await api('notifications/prefs');
+  prefs[key] = val2;
+  await api('notifications/prefs','POST', prefs).catch(e=>alert(e.message));
+}
+
+// ═══════════════════════════════ ADMIN ════════════════════════════════════════
+async function adminPage() {
+  if (!U || !U.admin) return home();
+  PAGE = 'admin';
+  const [stats, gap, flags, topU] = await Promise.all([
+    api('admin/stats'), api('admin/content_gap'), api('admin/anticheat'), api('admin/top_users?by=xp')
+  ]);
+
+  app().innerHTML = `
+    <h2>⚙️ Admin Command Center</h2>
+    <div class="tabs">
+      <div class="tab active" onclick="adminTab(this,'overview')">📊 Overview</div>
+      <div class="tab" onclick="adminTab(this,'users')">👥 Users</div>
+      <div class="tab" onclick="adminTab(this,'quizzes')">📝 Quizzes</div>
+      <div class="tab" onclick="adminTab(this,'anticheat')">🚨 Anti-Cheat</div>
+      <div class="tab" onclick="adminTab(this,'gap')">📉 Content Gap</div>
+      <div class="tab" onclick="adminTab(this,'ai')">🤖 AI Cost</div>
+      <div class="tab" onclick="adminTab(this,'spotlights')">🏆 Spotlights</div>
+      <div class="tab" onclick="adminTab(this,'grants')">🎁 Grants</div>
+      <div class="tab" onclick="adminTab(this,'reports')">⚠️ Reports</div>
+    </div>
+
+    <div id="admin-overview">${renderAdminOverview(stats, topU)}</div>
+    <div id="admin-users" style="display:none">${renderAdminUsers()}</div>
+    <div id="admin-quizzes" style="display:none">${renderAdminQuizzes()}</div>
+    <div id="admin-anticheat" style="display:none">${renderAnticheat(flags)}</div>
+    <div id="admin-gap" style="display:none">${renderContentGap(gap)}</div>
+    <div id="admin-ai" style="display:none"><p class="mut">Loading AI cost data…</p></div>
+    <div id="admin-spotlights" style="display:none">${renderSpotlights()}</div>
+    <div id="admin-grants" style="display:none">${renderGrants()}</div>
+    <div id="admin-reports" style="display:none"><p class="mut">Loading…</p></div>
+  `;
+}
+
+function adminTab(el, id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
+  ['overview','users','quizzes','anticheat','gap','ai','spotlights','grants','reports'].forEach(t=>{
+    const d = document.getElementById('admin-'+t); if(d) d.style.display = t===id?'':'none';
+  });
+  if (id==='ai') loadAiCost();
+  if (id==='reports') loadReports();
+  if (id==='users') loadAdminUsers();
+}
+
+function renderAdminOverview(stats, topU) {
+  const s = stats;
+  return `
+    <div class="stats">
+      <div class="admin-metric"><b>${s.users.total.toLocaleString()}</b><small>Total Users</small></div>
+      <div class="admin-metric"><b>${s.users.new_7d}</b><small>New (7d)</small></div>
+      <div class="admin-metric"><b>${s.users.active_7d}</b><small>Active (7d)</small></div>
+      <div class="admin-metric"><b>${s.users.active_30d}</b><small>Active (30d)</small></div>
+      <div class="admin-metric"><b>${s.quizzes.personal}</b><small>Personal Quizzes</small></div>
+      <div class="admin-metric"><b>${s.quizzes.official}</b><small>Official Attempts</small></div>
+      <div class="admin-metric" style="color:var(--r)"><b>${s.moderation.open_reports}</b><small>Open Reports</small></div>
+      <div class="admin-metric" style="color:var(--y)"><b>${s.moderation.flagged}</b><small>Flagged Attempts</small></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>📊 Plan Distribution</h2>
+        <div class="bar-chart">
+          ${Object.entries(s.plans).map(([p,n])=>`
+            <div class="bar-row">
+              <span style="font-size:13px;text-transform:capitalize">${p}</span>
+              <div style="background:var(--line);border-radius:4px;height:8px;overflow:hidden">
+                <div class="bar-fill" style="width:${Math.round(n/Math.max(...Object.values(s.plans))*100)}%"></div>
+              </div>
+              <span>${n}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <h2>🌍 Top Countries</h2>
+        <div class="bar-chart">
+          ${s.countries.slice(0,8).map(x=>`
+            <div class="bar-row">
+              <span style="font-size:13px">${esc(x.c)}</span>
+              <div style="background:var(--line);border-radius:4px;height:8px;overflow:hidden">
+                <div class="bar-fill" style="width:${Math.round(x.n/Math.max(...s.countries.map(c=>c.n))*100)}%"></div>
+              </div>
+              <span>${x.n}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🏆 Top Students by XP</h2>
+      <table><thead><tr><th>#</th><th>Name</th><th>Country</th><th>Plan</th><th>XP</th></tr></thead><tbody>
+        ${topU.map(r=>`<tr><td>${rankIcon(r.rank)}</td><td>${esc(r.name)}</td><td>${esc(r.country)}</td>
+          <td><span class="tag tag-b">${r.plan}</span></td><td><b>${r.value.toLocaleString()}</b></td></tr>`).join('')}
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h2>🤖 AI Cost (30-day)</h2>
+      <div class="tile grey"><span>API calls</span><b>${s.ai.calls_30d}</b></div>
+      <div class="tile ${s.ai.cost_usd_30d > 10 ? 'red' : 'green'}"><span>Estimated cost</span><b>$${s.ai.cost_usd_30d}</b></div>
+    </div>
+  `;
+}
+
+function renderAdminUsers() {
+  return `<div class="card">
+    <h2>👥 User Management</h2>
+    <div class="row3">
+      <input id="usearch" placeholder="Search name/email" oninput="loadAdminUsers()">
+      <input id="ucountry" placeholder="Country filter" oninput="loadAdminUsers()">
+      <select id="uplan" onchange="loadAdminUsers()">
+        <option value="">All plans</option><option>free</option><option>sprint</option><option>pro</option><option>squad</option>
+      </select>
+    </div>
+    <div id="admin-user-table"><p class="mut">Loading…</p></div>
+  </div>`;
+}
+
+async function loadAdminUsers() {
+  const q = val('usearch'), c = val('ucountry'), p = val('uplan');
+  const rows = await api(`admin/users?q=${encodeURIComponent(q)}&country=${encodeURIComponent(c)}&plan=${p}`).catch(()=>[]);
+  const el = document.getElementById('admin-user-table'); if(!el) return;
+  el.innerHTML = `<table><thead><tr><th>Name</th><th>Email</th><th>Country</th><th>Grade</th><th>Plan</th><th>XP</th><th>Streak</th><th>Joined</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="mut">${esc(r.email)}</td><td>${esc(r.country)}</td><td>${esc(r.grade)}</td>
+      <td><span class="tag tag-b">${r.plan}</span></td><td>${r.xp}</td><td>🔥${r.streak}</td><td class="mut">${r.joined}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderAdminQuizzes() {
+  return `<div class="card">
+    <h2>📝 Create Official Quiz</h2>
+    <div class="row"><div><label>Title</label><input id="otitle" placeholder="e.g. Weekly Physics Challenge"></div>
+    <div><label>Subject</label><input id="osub" placeholder="Physics"></div></div>
+    <div class="row"><div><label>Topic</label><input id="otopic" placeholder="Newton's Laws"></div>
+    <div><label>Grade (blank = all)</label><input id="ograde"></div></div>
+    <div class="row"><div><label>Country (blank = global)</label><input id="ocountry"></div>
+    <div><label>Difficulty</label><select id="odiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div></div>
+    <div class="row"><div><label>Questions</label><input id="ocount" type="number" value="10" min="3" max="20"></div>
+    <div><label>Duration (minutes)</label><input id="omins" type="number" value="15" min="5"></div></div>
+    <div class="row"><div><label>Opens (UTC)</label><input id="ostart" type="datetime-local"></div>
+    <div><label>Closes (UTC)</label><input id="oend" type="datetime-local"></div></div>
+    <label>Extra notes for AI (optional)</label><textarea id="onotes" rows="2"></textarea>
+    <div class="err" id="oerr"></div>
+    <button onclick="createOfficial()">Create official quiz</button>
+    <div id="ores"></div>
+  </div>`;
+}
+
+async function createOfficial() {
+  const btn = document.querySelectorAll('#admin-quizzes button')[0]; if(btn) btn.disabled = true;
+  document.getElementById('oerr').textContent = '';
+  try {
+    const d = await api('admin/official','POST',{
+      title:val('otitle'),subject:val('osub'),topic:val('otopic'),grade:val('ograde'),country:val('ocountry'),
+      difficulty:val('odiff'),count:+val('ocount'),minutes:+val('omins'),
+      start:new Date(val('ostart')).toISOString().slice(0,19),
+      end:new Date(val('oend')).toISOString().slice(0,19),
+      notes:val('onotes')
+    });
+    document.getElementById('ores').innerHTML = `<div class="tile green">✓ Created quiz with ${d.questions} questions (ID: ${d.id})</div>`;
+  } catch(e) { document.getElementById('oerr').textContent = e.message; }
+  finally { if(btn) btn.disabled = false; }
+}
+
+function renderAnticheat(flags) {
+  if (!flags.length) return `<div class="card"><h2>🚨 Anti-Cheat Monitor</h2><div class="tile green">✓ No flagged attempts</div></div>`;
+  return `<div class="card"><h2>🚨 Anti-Cheat Monitor</h2>
+    <p class="mut">These attempts were automatically flagged for human review. Never auto-ban; use the appeal process.</p>
+    <table><thead><tr><th>User</th><th>Quiz</th><th>Flag</th><th>Score</th><th>Time</th><th>Points</th><th>Actions</th></tr></thead><tbody>
+      ${flags.map(f=>`<tr>
+        <td><div>${esc(f.user)}</div><div class="mut">${esc(f.email)}</div></td>
+        <td>${esc(f.quiz)}</td>
+        <td><span class="tag ${f.flag==='too_fast'?'tag-r':'tag-y'}">${f.flag}</span></td>
+        <td>${f.score}/${f.total}</td>
+        <td>${f.seconds}s</td>
+        <td>${f.points}</td>
+        <td><div style="display:flex;gap:4px">
+          <button class="sm ghost" onclick="resolveFlag(${f.attempt_id},'clear')">Clear</button>
+          <button class="sm danger" onclick="resolveFlag(${f.attempt_id},'disqualify')">DQ</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+async function resolveFlag(id, action) {
+  if (!confirm(`${action === 'disqualify' ? 'Disqualify' : 'Clear flag for'} this attempt?`)) return;
+  await api('admin/anticheat/resolve','POST',{attempt_id:id,action}).catch(e=>alert(e.message));
+  adminPage();
+}
+
+function renderContentGap(gap) {
+  if (!gap.length) return `<div class="card"><h2>📉 Content Gap Detector</h2><p class="mut">Not enough data yet.</p></div>`;
+  return `<div class="card"><h2>📉 Content Gap Detector</h2>
+    <p class="mut">Topics where students struggle most — create official quizzes here to improve coverage.</p>
+    <table><thead><tr><th>#</th><th>Subject</th><th>Topic</th><th>Attempts</th><th>Failure Rate</th><th>Wrong</th></tr></thead><tbody>
+      ${gap.map((r,i)=>`<tr>
+        <td>${i+1}</td><td>${esc(r.subject)}</td><td>${esc(r.topic)}</td><td>${r.attempts}</td>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <div style="background:var(--line);border-radius:4px;height:6px;width:80px;overflow:hidden">
+            <div style="background:var(--r);height:100%;width:${r.failure_rate}%"></div>
+          </div>
+          <b style="color:var(--r)">${r.failure_rate}%</b>
+        </div></td>
+        <td>${r.wrong}</td>
+      </tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+async function loadAiCost() {
+  const el = document.getElementById('admin-ai'); if(!el) return;
+  const rows = await api('admin/ai_usage').catch(()=>[]);
+  const totalCost = rows.reduce((s,r)=>s+r.cost_usd,0);
+  el.innerHTML = `<div class="card"><h2>🤖 AI Usage & Cost (30 days)</h2>
+    <div class="stats">
+      <div class="admin-metric"><b>${rows.reduce((s,r)=>s+r.calls,0)}</b><small>Total Calls</small></div>
+      <div class="admin-metric"><b>$${totalCost.toFixed(4)}</b><small>Est. Cost (USD)</small></div>
+    </div>
+    <table><thead><tr><th>Date</th><th>Calls</th><th>In Tokens</th><th>Out Tokens</th><th>Est. Cost</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${r.day}</td><td>${r.calls}</td><td>${(r.in_tok).toLocaleString()}</td>
+        <td>${(r.out_tok).toLocaleString()}</td><td>$${r.cost_usd}</td></tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+function renderSpotlights() {
+  return `<div class="card"><h2>🏆 Weekly Champion Spotlight</h2>
+    <p class="mut">Feature a student on the homepage this week.</p>
+    <div class="row"><div><label>Student user ID</label><input id="spuid" type="number" placeholder="User ID"></div>
+    <div><label>Category</label><select id="spkind">
+      <option value="student_week">⭐ Student of the Week</option>
+      <option value="national_champ">🌍 National Champion</option>
+      <option value="subject_champ">📚 Subject Champion</option>
+      <option value="top_mentor">🤝 Top Mentor</option>
+    </select></div></div>
+    <label>Label</label><input id="splabel" placeholder="e.g. Grade 10 Physics Champion">
+    <label>Message (optional)</label><input id="spnote" placeholder="A note for the student">
+    <div class="err" id="sperr"></div>
+    <button onclick="setSpotlight()">Publish spotlight</button>
+    <div id="spres"></div>
+  </div>`;
+}
+
+async function setSpotlight() {
+  try {
+    await api('admin/spotlight','POST',{kind:val('spkind'),user_id:+val('spuid'),label:val('splabel'),note:val('spnote')});
+    document.getElementById('spres').innerHTML = `<div class="tile green">✓ Spotlight published and student notified!</div>`;
+  } catch(e) { document.getElementById('sperr').textContent = e.message; }
+}
+
+function renderGrants() {
+  return `<div class="card"><h2>🎁 AI Credit Grants</h2>
+    <p class="mut">Award free AI quiz credits to students (top performers, champions, mentors).</p>
+    <div class="row"><div><label>Student email</label><input id="gemail" placeholder="student@example.com"></div>
+    <div><label>Credits</label><input id="gamount" type="number" value="10" min="1" max="100"></div></div>
+    <div class="row"><div><label>Valid for (days)</label><input id="gdays" type="number" value="30" min="1" max="365"></div>
+    <div><label>Reason</label><input id="greason" placeholder="Weekly champion reward"></div></div>
+    <div class="err" id="gerr2"></div>
+    <button onclick="grantCredits()">Grant credits</button>
+    <div id="gres"></div>
+  </div>`;
+}
+
+async function grantCredits() {
+  try {
+    await api('admin/credit_grant','POST',{email:val('gemail'),amount:+val('gamount'),days:+val('gdays'),reason:val('greason')});
+    document.getElementById('gres').innerHTML = `<div class="tile green">✓ Credits granted and student notified!</div>`;
+  } catch(e) { document.getElementById('gerr2').textContent = e.message; }
+}
+
+async function loadReports() {
+  const el = document.getElementById('admin-reports'); if(!el) return;
+  const rows = await api('admin/reports').catch(()=>[]);
+  const cons = await api('admin/consent').catch(()=>[]);
+  el.innerHTML = `
+    ${cons.length ? `<div class="card"><h2>👨‍👩‍👧 Pending Parental Consent</h2>
+      ${cons.map(c=>`<div class="tile yellow"><div><div>${esc(c.name)}</div><div class="mut">${esc(c.parent_email)}</div></div>
+        <button class="sm" onclick="approveConsent(${c.id})">✓ Approve</button>
+      </div>`).join('')}
+    </div>` : ''}
+    <div class="card"><h2>⚠️ Open Reports (${rows.length})</h2>
+      ${rows.length ? rows.map(r=>`<div class="card-sm">
+        <div class="mut">Type: <b>${r.kind}</b> · Target: ${r.target_id}</div>
+        ${r.body ? `<div style="margin:6px 0;border-left:3px solid var(--line);padding-left:10px">${esc(r.body)}</div>` : ''}
+        <div class="mut">${esc(r.reason)}</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="sm ghost" onclick="resolveReport(${r.id},'')">Dismiss</button>
+          ${r.kind==='post'?`<button class="sm danger" onclick="resolveReport(${r.id},'hide')">Hide post</button>`:''}
+        </div>
+      </div>`).join('') : '<p class="mut">No open reports.</p>'}
+    </div>`;
+}
+
+async function resolveReport(rid, action) {
+  await api(`admin/reports/${rid}`,'POST',{action}).catch(e=>alert(e.message));
+  loadReports();
+}
+
+async function approveConsent(uid) {
+  await api(`admin/consent/${uid}`,'POST').catch(e=>alert(e.message));
+  loadReports();
+}
+
+// ═══════════════════════════════ CHARTS ═══════════════════════════════════════
+function radar(d) {
+  if (!d || d.length < 3) return '<p class="mut">Radar appears once you have 3+ subjects.</p>';
+  const c=130, R=100, n=d.length;
+  const pt = (k,v) => [c+R*v/100*Math.sin(2*Math.PI*k/n), c-R*v/100*Math.cos(2*Math.PI*k/n)];
+  const ring = v => d.map((_,k)=>pt(k,v).join(',')).join(' ');
+  return `<svg viewBox="0 0 260 260" width="100%">
+    ${[25,50,75,100].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="var(--line)"/>`).join('')}
+    <polygon points="${d.map((x,k)=>pt(k,x.accuracy).join(',')).join(' ')}" fill="var(--radar-poly)" stroke="var(--a)" stroke-width="2"/>
+    ${d.map((x,k)=>{const[a,b]=pt(k,120);return`<text x="${a}" y="${b}" fill="var(--mut)" font-size="9" text-anchor="middle">${esc(x.subject.slice(0,10))}</text>`}).join('')}
+  </svg>`;
+}
+
+function quad(d) {
+  if (!d || !d.length) return '<p class="mut">No data yet.</p>';
+  if (d[0].speed == null) return `<p class="mut">🔒 Speed vs Accuracy is a Scholar Pro feature. <a href="#" style="color:var(--b)" onclick="plansPage();return false">See plans →</a></p>`;
+  const X=v=>20+Math.max(0,Math.min(100,(2-v)*50))*2.2, Y=a=>230-a*2.1;
+  return `<svg viewBox="0 0 260 262" width="100%">
+    <rect x="20" y="20" width="220" height="210" fill="none" stroke="var(--line)"/>
+    <line x1="130" y1="20" x2="130" y2="230" stroke="var(--line)" stroke-dasharray="4"/>
+    <line x1="20" y1="${Y(70)}" x2="240" y2="${Y(70)}" stroke="var(--line)" stroke-dasharray="4"/>
+    <text x="24" y="32" fill="var(--mut)" font-size="8">Careful &amp; accurate</text>
+    <text x="236" y="32" fill="var(--b)" font-size="8" text-anchor="end">Fast &amp; accurate</text>
+    <text x="24" y="226" fill="var(--mut)" font-size="8">Slow &amp; weak</text>
+    ${d.map(x=>`<circle cx="${X(x.speed)}" cy="${Y(x.accuracy)}" r="6" fill="var(--a)" opacity="0.8">
+      <title>${esc(x.subject)}: ${x.accuracy}% acc, ${x.speed}x speed</title></circle>
+      <text x="${X(x.speed)}" y="${Y(x.accuracy)-10}" fill="var(--mut)" font-size="8" text-anchor="middle">${esc(x.subject.slice(0,6))}</text>`).join('')}
+  </svg>`;
+}
+
+// ═══════════════════════════════ THEME HELPER ═════════════════════════════════
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('theme', theme);
+  updateThemeBtn();
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  setTheme(next);
+}
+
+function updateThemeBtn() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  const icon = document.getElementById('theme-icon');
+  const text = document.getElementById('theme-text');
+  const btn = document.getElementById('theme-btn');
+  if (icon && text) {
+    icon.textContent = current === 'dark' ? '☀️' : '🌙';
+    text.textContent = current === 'dark' ? 'Light' : 'Dark';
+  }
+  if (btn) {
+    btn.title = current === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+  }
+  const btnL = document.getElementById('theme-btn-light');
+  const btnD = document.getElementById('theme-btn-dark');
+  if (btnL && btnD) {
+    btnL.style.borderColor = current === 'light' ? 'var(--a)' : 'var(--line)';
+    btnL.style.background = current === 'light' ? 'var(--blue-bg)' : 'transparent';
+    btnL.style.fontWeight = current === 'light' ? '700' : '400';
+    btnD.style.borderColor = current === 'dark' ? 'var(--a)' : 'var(--line)';
+    btnD.style.background = current === 'dark' ? 'var(--blue-bg)' : 'transparent';
+    btnD.style.fontWeight = current === 'dark' ? '700' : '400';
+  }
+}
+
+// ═══════════════════════════════ PLAN HELPER ═════════════════════════════════
+async function plan(p) { await api('dev/plan','POST',{plan:p}); home(); }
+
+// ═══════════════════════════════ BOOT ════════════════════════════════════════
+route();
+updateThemeBtn();
+</script>
+</body></html>

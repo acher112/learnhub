@@ -1,0 +1,109 @@
+{
+ "plans": {
+  "free": {
+   "name": "Free Starter",
+   "ai_quota": 3,
+   "quota": "daily",
+   "words": 2000,
+   "pdf_pages": 0,
+   "ads": true,
+   "advanced": false,
+   "remediation": false,
+   "xp_mult": 1.0
+  },
+  "sprint": {
+   "name": "Exam Sprint Pass",
+   "ai_quota": 50,
+   "quota": "pass",
+   "words": 20000,
+   "pdf_pages": 25,
+   "ads": false,
+   "advanced": false,
+   "remediation": true,
+   "xp_mult": 1.0
+  },
+  "pro": {
+   "name": "Scholar Pro",
+   "ai_quota": 150,
+   "quota": "monthly",
+   "words": 20000,
+   "pdf_pages": 60,
+   "ads": false,
+   "advanced": true,
+   "remediation": true,
+   "xp_mult": 1.5
+  },
+  "squad": {
+   "name": "Study Squad",
+   "ai_quota": 150,
+   "quota": "monthly",
+   "words": 20000,
+   "pdf_pages": 60,
+   "ads": false,
+   "advanced": true,
+   "remediation": true,
+   "xp_mult": 1.5,
+   "seats": 5
+  }
+ },
+ "items": {
+  "sprint": {
+   "plan": "sprint",
+   "days": 30,
+   "renews": false,
+   "label": "Exam Sprint Pass \u00b7 30 days",
+   "blurb": "50 AI quizzes from notes, PDFs up to 25 pages, full weakness remediation, ad-free. One-time purchase, never renews."
+  },
+  "pro_month": {
+   "plan": "pro",
+   "days": 30,
+   "renews": true,
+   "label": "Scholar Pro \u00b7 monthly",
+   "blurb": "150 AI quizzes a month, PDFs up to 60 pages, advanced analytics, 1.5x XP, Pro frame."
+  },
+  "pro_year": {
+   "plan": "pro",
+   "days": 365,
+   "renews": true,
+   "label": "Scholar Pro \u00b7 yearly",
+   "blurb": "Everything in Scholar Pro, billed yearly at a discount."
+  },
+  "squad_year": {
+   "plan": "squad",
+   "days": 365,
+   "renews": true,
+   "label": "Study Squad \u00b7 yearly",
+   "blurb": "Scholar Pro for up to 5 students with separate accounts and a private squad leaderboard."
+  },
+  "topup": {
+   "plan": null,
+   "credits": 50,
+   "expiry_days": 90,
+   "renews": false,
+   "label": "AI top-up \u00b7 50 quizzes",
+   "blurb": "Credits stack, expire after 90 days, and are used after your plan allowance. Not refundable once any credit is used."
+  }
+ },
+ "prices": {
+  "sprint": {
+   "USD": 6.99,
+   "PKR": 499
+  },
+  "pro_month": {
+   "USD": 6.99,
+   "PKR": 650
+  },
+  "pro_year": {
+   "USD": 44.99,
+   "PKR": 4500
+  },
+  "squad_year": {
+   "USD": 79.99,
+   "PKR": 8500
+  },
+  "topup": {
+   "USD": 1.99,
+   "PKR": 150
+  }
+ }
+}

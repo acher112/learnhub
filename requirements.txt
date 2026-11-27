@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+passlib
+groq
+python-dotenv
+pypdf
+python-multipart
+httpx
