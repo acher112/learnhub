@@ -20,16 +20,39 @@ PDF_PAGES = {"free": 0, "sprint": 25, "pro": 60}
 ADMINS = {e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()}
 EXPECTED = {"mcq": 30, "tf": 15, "fill": 40, "match": 60, "sequence": 60}  # expected seconds per format
 
-db_url = os.getenv("DATABASE_URL")
+db_url = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
+    or os.getenv("POSTGRES_URL_NON_POOLING")
+    or os.getenv("POSTGRES_PRISMA_URL")
+)
 if not db_url:
     if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
         db_url = "sqlite:////tmp/learnhub.db"
     else:
         db_url = "sqlite:///./learnhub.db"
+
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
-connect_args = {"check_same_thread": False} if "sqlite" in db_url else {}
-engine = create_engine(db_url, connect_args=connect_args)
+
+if "sqlite" in db_url:
+    engine = create_engine(db_url, connect_args={"check_same_thread": False})
+else:
+    try:
+        import psycopg2  # check if psycopg2 is installed
+        engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=300)
+    except (ImportError, ModuleNotFoundError):
+        import ssl
+        import urllib.parse
+        parsed = urllib.parse.urlparse(db_url)
+        q = urllib.parse.parse_qs(parsed.query)
+        needs_ssl = q.pop("sslmode", None) is not None or "neon.tech" in db_url or "vercel-storage.com" in db_url
+        clean_q = urllib.parse.urlencode(q, doseq=True)
+        clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=clean_q))
+        connect_args = {"ssl_context": ssl.create_default_context()} if needs_ssl else {}
+        engine = create_engine(clean_url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
+    except Exception:
+        engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=300)
 Session_ = sessionmaker(bind=engine)
 Base = declarative_base()
 
@@ -139,8 +162,12 @@ class SquadMember(Base):
 Base.metadata.create_all(engine)
 def add_col(t, c, typ):  # tiny auto-migration until Alembic is added
     from sqlalchemy import inspect, text
-    if c not in [x["name"] for x in inspect(engine).get_columns(t)]:
-        with engine.begin() as cn: cn.execute(text(f"ALTER TABLE {t} ADD COLUMN {c} {typ}"))
+    try:
+        cols = [x["name"] for x in inspect(engine).get_columns(t)]
+        if c not in cols:
+            with engine.begin() as cn: cn.execute(text(f"ALTER TABLE {t} ADD COLUMN {c} {typ}"))
+    except Exception:
+        pass
 for c_, t_ in [("dob", "VARCHAR"), ("bio", "VARCHAR"), ("parent_email", "VARCHAR"), ("parent_ok", "BOOLEAN DEFAULT TRUE"), ("discoverable", "BOOLEAN DEFAULT TRUE")]: add_col("users", c_, t_)
 add_col("tokens", "created", "TIMESTAMP")
 for c_, t_ in [("title", "VARCHAR"), ("frame", "VARCHAR"), ("karma", "INTEGER DEFAULT 0")]: add_col("users", c_, t_)
