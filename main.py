@@ -44,10 +44,8 @@ else:
     import ssl
     import urllib.parse
     parsed = urllib.parse.urlparse(db_url)
-    q = urllib.parse.parse_qs(parsed.query)
-    needs_ssl = q.pop("sslmode", None) is not None or "neon.tech" in db_url or "vercel-storage.com" in db_url
-    clean_q = urllib.parse.urlencode(q, doseq=True)
-    clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=clean_q))
+    needs_ssl = "sslmode" in parsed.query or "neon.tech" in db_url or "vercel-storage.com" in db_url or "ssl" in db_url
+    clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=""))
     connect_args = {"ssl_context": ssl.create_default_context()} if needs_ssl else {}
     engine = create_engine(clean_url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
 Session_ = sessionmaker(bind=engine)
