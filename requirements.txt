@@ -7,5 +7,4 @@ python-dotenv
 pypdf
 python-multipart
 httpx
-psycopg2-binary
 pg8000

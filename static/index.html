@@ -222,8 +222,17 @@ const api = async (p, m = 'GET', b, raw = false) => {
     method: m, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + T},
     body: b ? JSON.stringify(b) : undefined
   });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(d.detail || 'Request failed'); e.code = r.status; throw e; }
+  let d;
+  try {
+    d = await r.json();
+  } catch {
+    const txt = await r.text().catch(() => '');
+    d = { detail: txt || `Error HTTP ${r.status}` };
+  }
+  if (!r.ok) {
+    const msg = d.detail || (typeof d === 'string' ? d : `Request failed (${r.status})`);
+    const e = new Error(msg); e.code = r.status; throw e;
+  }
   return d;
 };
 

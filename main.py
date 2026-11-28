@@ -4,7 +4,7 @@ from datetime import datetime, date, timedelta
 from collections import defaultdict
 from fastapi import FastAPI, Depends, HTTPException, Header, UploadFile, File, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, Boolean, Float, or_, and_, case, func, UniqueConstraint, desc, asc
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
@@ -40,32 +40,16 @@ if db_url.startswith("postgres://"):
 if "sqlite" in db_url:
     engine = create_engine(db_url, connect_args={"check_same_thread": False})
 else:
-    def create_pg_engine(url):
-        # 1. Try psycopg2
-        try:
-            import psycopg2
-            eng = create_engine(url, pool_pre_ping=True, pool_recycle=300)
-            return eng
-        except (ImportError, ModuleNotFoundError):
-            pass
-        except Exception:
-            pass
-
-        # 2. Try pg8000 pure-Python
-        try:
-            import ssl
-            import urllib.parse
-            parsed = urllib.parse.urlparse(url)
-            q = urllib.parse.parse_qs(parsed.query)
-            needs_ssl = q.pop("sslmode", None) is not None or "neon.tech" in url or "vercel-storage.com" in url
-            clean_q = urllib.parse.urlencode(q, doseq=True)
-            clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=clean_q))
-            connect_args = {"ssl_context": ssl.create_default_context()} if needs_ssl else {}
-            return create_engine(clean_url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
-        except Exception:
-            return create_engine(url, pool_pre_ping=True, pool_recycle=300)
-
-    engine = create_pg_engine(db_url)
+    # Use pure-Python pg8000 driver for PostgreSQL (100% reliable on Vercel/AWS Lambda)
+    import ssl
+    import urllib.parse
+    parsed = urllib.parse.urlparse(db_url)
+    q = urllib.parse.parse_qs(parsed.query)
+    needs_ssl = q.pop("sslmode", None) is not None or "neon.tech" in db_url or "vercel-storage.com" in db_url
+    clean_q = urllib.parse.urlencode(q, doseq=True)
+    clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=clean_q))
+    connect_args = {"ssl_context": ssl.create_default_context()} if needs_ssl else {}
+    engine = create_engine(clean_url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
 Session_ = sessionmaker(bind=engine)
 Base = declarative_base()
 
@@ -197,9 +181,9 @@ def init_db():
         with engine.begin() as cn:
             try:
                 from sqlalchemy import text
-                cn.execute(text("UPDATE users SET discoverable = 1 WHERE discoverable IS NULL OR discoverable = 0"))
+                cn.execute(text("UPDATE users SET discoverable = TRUE WHERE discoverable IS NULL OR discoverable = FALSE"))
                 if os.getenv("DEV_MODE") == "true":
-                    cn.execute(text("UPDATE users SET parent_ok = 1 WHERE parent_ok IS NULL OR parent_ok = 0"))
+                    cn.execute(text("UPDATE users SET parent_ok = TRUE WHERE parent_ok IS NULL OR parent_ok = FALSE"))
             except Exception:
                 pass
         _db_initialized = True
@@ -207,6 +191,12 @@ def init_db():
         print("DB init error:", e)
 
 app = FastAPI(title="LearnHub")
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    import traceback
+    traceback.print_exc()
+    return JSONResponse(status_code=500, content={"detail": f"Database/Server error: {str(exc)}"})
 
 @app.on_event("startup")
 def on_startup():
@@ -218,6 +208,15 @@ def db():
     s = Session_()
     try: yield s
     finally: s.close()
+
+@app.get("/api/health")
+def health(s: Session = Depends(db)):
+    try:
+        from sqlalchemy import text
+        s.execute(text("SELECT 1"))
+        return {"status": "ok", "db": "connected", "engine": f"{engine.dialect.name}+{engine.dialect.driver}"}
+    except Exception as e:
+        return {"status": "error", "error": str(e)}
 
 def me(authorization: str = Header(None), s: Session = Depends(db)) -> User:
     t = s.get(Token, (authorization or "").replace("Bearer ", ""))
