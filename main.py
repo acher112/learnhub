@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, Boolean, Float, or_, and_, case, func, UniqueConstraint, desc, asc
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from passlib.hash import pbkdf2_sha256
+pwd_hasher = pbkdf2_sha256.using(rounds=12000)
 from typing import Optional
 from dotenv import load_dotenv
 load_dotenv()
@@ -22,6 +23,7 @@ EXPECTED = {"mcq": 30, "tf": 15, "fill": 40, "match": 60, "sequence": 60}  # exp
 
 db_url = (
     os.getenv("DATABASE_URL")
+    or os.getenv("DATABASE_URL_UNPOOLED")
     or os.getenv("POSTGRES_URL")
     or os.getenv("POSTGRES_URL_NON_POOLING")
     or os.getenv("POSTGRES_PRISMA_URL")
@@ -38,21 +40,32 @@ if db_url.startswith("postgres://"):
 if "sqlite" in db_url:
     engine = create_engine(db_url, connect_args={"check_same_thread": False})
 else:
-    try:
-        import psycopg2  # check if psycopg2 is installed
-        engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=300)
-    except (ImportError, ModuleNotFoundError):
-        import ssl
-        import urllib.parse
-        parsed = urllib.parse.urlparse(db_url)
-        q = urllib.parse.parse_qs(parsed.query)
-        needs_ssl = q.pop("sslmode", None) is not None or "neon.tech" in db_url or "vercel-storage.com" in db_url
-        clean_q = urllib.parse.urlencode(q, doseq=True)
-        clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=clean_q))
-        connect_args = {"ssl_context": ssl.create_default_context()} if needs_ssl else {}
-        engine = create_engine(clean_url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
-    except Exception:
-        engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=300)
+    def create_pg_engine(url):
+        # 1. Try psycopg2
+        try:
+            import psycopg2
+            eng = create_engine(url, pool_pre_ping=True, pool_recycle=300)
+            return eng
+        except (ImportError, ModuleNotFoundError):
+            pass
+        except Exception:
+            pass
+
+        # 2. Try pg8000 pure-Python
+        try:
+            import ssl
+            import urllib.parse
+            parsed = urllib.parse.urlparse(url)
+            q = urllib.parse.parse_qs(parsed.query)
+            needs_ssl = q.pop("sslmode", None) is not None or "neon.tech" in url or "vercel-storage.com" in url
+            clean_q = urllib.parse.urlencode(q, doseq=True)
+            clean_url = urllib.parse.urlunparse(parsed._replace(scheme="postgresql+pg8000", query=clean_q))
+            connect_args = {"ssl_context": ssl.create_default_context()} if needs_ssl else {}
+            return create_engine(clean_url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
+        except Exception:
+            return create_engine(url, pool_pre_ping=True, pool_recycle=300)
+
+    engine = create_pg_engine(db_url)
 Session_ = sessionmaker(bind=engine)
 Base = declarative_base()
 
@@ -159,32 +172,49 @@ class SquadMember(Base):
     __tablename__ = "squad_members"
     id = Column(Integer, primary_key=True); squad_id = Column(Integer, index=True); user_id = Column(Integer, index=True); status = Column(String, default="invited")
     __table_args__ = (UniqueConstraint("squad_id", "user_id"),)
-Base.metadata.create_all(engine)
-def add_col(t, c, typ):  # tiny auto-migration until Alembic is added
-    from sqlalchemy import inspect, text
+def add_col(t, c, typ):
     try:
+        from sqlalchemy import inspect, text
         cols = [x["name"] for x in inspect(engine).get_columns(t)]
         if c not in cols:
             with engine.begin() as cn: cn.execute(text(f"ALTER TABLE {t} ADD COLUMN {c} {typ}"))
     except Exception:
         pass
-for c_, t_ in [("dob", "VARCHAR"), ("bio", "VARCHAR"), ("parent_email", "VARCHAR"), ("parent_ok", "BOOLEAN DEFAULT TRUE"), ("discoverable", "BOOLEAN DEFAULT TRUE")]: add_col("users", c_, t_)
-add_col("tokens", "created", "TIMESTAMP")
-for c_, t_ in [("title", "VARCHAR"), ("frame", "VARCHAR"), ("karma", "INTEGER DEFAULT 0")]: add_col("users", c_, t_)
-add_col("posts", "accepted", "BOOLEAN DEFAULT FALSE")
 
-# Ensure discoverability and parent approval in dev mode so testing between accounts works seamlessly
-with engine.begin() as cn:
+_db_initialized = False
+
+def init_db():
+    global _db_initialized
+    if _db_initialized:
+        return
     try:
-        from sqlalchemy import text
-        cn.execute(text("UPDATE users SET discoverable = 1 WHERE discoverable IS NULL OR discoverable = 0"))
-        if os.getenv("DEV_MODE") == "true":
-            cn.execute(text("UPDATE users SET parent_ok = 1 WHERE parent_ok IS NULL OR parent_ok = 0"))
-    except Exception: pass
+        Base.metadata.create_all(engine)
+        for c_, t_ in [("dob", "VARCHAR"), ("bio", "VARCHAR"), ("parent_email", "VARCHAR"), ("parent_ok", "BOOLEAN DEFAULT TRUE"), ("discoverable", "BOOLEAN DEFAULT TRUE")]: add_col("users", c_, t_)
+        add_col("tokens", "created", "TIMESTAMP")
+        for c_, t_ in [("title", "VARCHAR"), ("frame", "VARCHAR"), ("karma", "INTEGER DEFAULT 0")]: add_col("users", c_, t_)
+        add_col("posts", "accepted", "BOOLEAN DEFAULT FALSE")
+        for c_, t_ in [("link", "VARCHAR DEFAULT ''"), ("read", "BOOLEAN DEFAULT FALSE")]: add_col("notifications", c_, t_)
+        with engine.begin() as cn:
+            try:
+                from sqlalchemy import text
+                cn.execute(text("UPDATE users SET discoverable = 1 WHERE discoverable IS NULL OR discoverable = 0"))
+                if os.getenv("DEV_MODE") == "true":
+                    cn.execute(text("UPDATE users SET parent_ok = 1 WHERE parent_ok IS NULL OR parent_ok = 0"))
+            except Exception:
+                pass
+        _db_initialized = True
+    except Exception as e:
+        print("DB init error:", e)
 
 app = FastAPI(title="LearnHub")
 
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
 def db():
+    if not _db_initialized:
+        init_db()
     s = Session_()
     try: yield s
     finally: s.close()
@@ -227,7 +257,7 @@ def register(b: Reg, s: Session = Depends(db)):
     if age < 13: raise HTTPException(400, "You must be at least 13 to join")
     if age < 16 and (not EMAIL.match(pe) or pe == em): raise HTTPException(400, "A parent/guardian email is required under 16")
     if s.query(User).filter_by(email=em).first(): raise HTTPException(400, "Email already registered")
-    u = User(email=em, name=b.name.strip(), pw=pbkdf2_sha256.hash(b.password), country=b.country.strip(), grade=b.grade.strip(), dob=b.dob,
+    u = User(email=em, name=b.name.strip(), pw=pwd_hasher.hash(b.password), country=b.country.strip(), grade=b.grade.strip(), dob=b.dob,
              parent_email=pe if age < 16 else "", parent_ok=age >= 16 or os.getenv("DEV_MODE") == "true", discoverable=True)
     s.add(u); s.commit(); return session_for(s, u)
 
@@ -1044,11 +1074,6 @@ class Spotlight(Base):
     week = Column(String, index=True); created = Column(DateTime, default=datetime.utcnow)
     __table_args__ = (UniqueConstraint("kind", "user_id", "week"),)
 
-Base.metadata.create_all(engine)
-
-# auto-migrate new tables' columns
-for c_, t_ in [("link", "VARCHAR DEFAULT ''"), ("read", "BOOLEAN DEFAULT FALSE")]:
-    add_col("notifications", c_, t_)
 
 def push(s, uid, kind, title, body, link=""):
     """Create a notification. Respects per-user preferences."""

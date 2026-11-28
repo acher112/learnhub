@@ -350,7 +350,9 @@ function chkAge() {
 
 async function doAuth(reg) {
   const btn = document.getElementById('authbtn') || $('button');
+  const origText = btn.innerHTML;
   btn.disabled = true;
+  btn.innerHTML = reg ? '⏳ Creating account...' : '⏳ Logging in...';
   document.getElementById('err').textContent = '';
 
   if (reg) {
@@ -359,11 +361,13 @@ async function doAuth(reg) {
     const dobErr = document.getElementById('dob-err');
     if (!dob) {
       if (dobErr) dobErr.textContent = 'Please select your full date of birth.';
+      btn.innerHTML = origText;
       btn.disabled = false; return;
     }
     const age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 86400000));
     if (age < 13) {
       if (dobErr) dobErr.textContent = 'You must be at least 13 to join.';
+      btn.innerHTML = origText;
       btn.disabled = false; return;
     }
   }
@@ -373,7 +377,11 @@ async function doAuth(reg) {
       ? {name:val('n'),country:val('c'),grade:val('g'),dob:dobValue(),parent_email:val('pm'),email:val('e'),password:val('p')}
       : {email:val('e'),password:val('p')});
     T = d.token; localStorage.t = T; U = d.user; history.replaceState(null,'','/'); home();
-  } catch(e) { document.getElementById('err').textContent = e.message; btn.disabled = false; }
+  } catch(e) {
+    document.getElementById('err').textContent = e.message;
+    btn.innerHTML = origText;
+    btn.disabled = false;
+  }
 }
 
 async function logout() {
@@ -388,6 +396,7 @@ async function home() {
   if (!T) { auth('login'); return; }
   try { U = await api('me'); } catch { auth('login'); return; }
   renderNav(); refreshUnread(); PAGE = 'home';
+  app().innerHTML = `<div style="text-align:center;padding:50px 20px"><div style="font-size:36px">⏳</div><p class="mut" style="margin-top:12px">Loading your student dashboard...</p></div>`;
   const [mastery, hist, an, spotl] = await Promise.all([
     api('mastery'), api('history'), api('analytics'), api('spotlights').catch(()=>[])
   ]);
