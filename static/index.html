@@ -1,210 +1,993 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LearnHub – International AI Learning & Competition</title>
-<meta name="description" content="AI-powered quizzes, international competitions, demographic leaderboards and global student networking.">
-<script>
-(function(){
-  const saved = localStorage.getItem('theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-})();
-</script>
+<meta name="description" content="International AI-powered learning, competitive quizzing, automated weakness revision, and global student networking. A product of Optimus Orien.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* LIGHT THEME (DEFAULT) */
-:root, html[data-theme="light"]{
-  --bg:#f8fafc;
-  --bg-grad:radial-gradient(1200px 600px at 10% -10%,#e0e7ff 0,transparent 60%),#f8fafc;
-  --card:#ffffff;
-  --card-grad:linear-gradient(180deg,#ffffff,#f8fafc);
-  --card-shadow:0 4px 20px -2px rgba(15,23,42,0.08),0 2px 6px -1px rgba(15,23,42,0.04);
-  --line:#e2e8f0;
-  --tx:#0f172a;
-  --mut:#64748b;
-  --input-bg:#ffffff;
-  --opt-bg:#f8fafc;
-  --opt-hover:#f1f5f9;
-  --a:#4f46e5;
-  --b:#0d9488;
-  --g:#16a34a;
-  --y:#d97706;
-  --r:#dc2626;
-  --o:#ea580c;
-  --green-bg:#ecfdf5;
-  --green-border:#a7f3d0;
-  --green-tx:#15803d;
-  --yellow-bg:#fffbeb;
-  --yellow-border:#fde68a;
-  --yellow-tx:#b45309;
-  --red-bg:#fef2f2;
-  --red-border:#fecaca;
-  --red-tx:#b91c1c;
-  --grey-bg:#f8fafc;
-  --grey-border:#e2e8f0;
-  --blue-bg:#eff6ff;
-  --blue-border:#bfdbfe;
-  --spotlight-bg:linear-gradient(135deg,#eef2ff,#f8fafc);
-  --spotlight-border:#c7d2fe;
-  --radar-poly:rgba(79,70,229,0.18);
-  --table-border:#f1f5f9;
+/* ═══════════════════════════════════════════════════════════════════════════
+   MASTER UI/UX DESIGN SYSTEM — LearnHub (A product of Optimus Orien)
+   Vibrant, Modern, Playful yet Sophisticated, Age-Inclusive & Responsive
+═══════════════════════════════════════════════════════════════════════════ */
+
+:root, html[data-theme="light"] {
+  /* Core Semantic Palette */
+  --electric: #4f46e5;
+  --electric-hover: #4338ca;
+  --electric-light: rgba(79, 70, 229, 0.08);
+  --electric-border: rgba(79, 70, 229, 0.22);
+  --a: #4f46e5;
+  --a-hover: #4338ca;
+
+  --ai-violet: #8b5cf6;
+  --ai-violet-hover: #7c3aed;
+  --ai-violet-light: rgba(139, 92, 246, 0.1);
+  --ai-violet-border: rgba(139, 92, 246, 0.25);
+  --b: #06b6d4;
+
+  --comp-coral: #f97316;
+  --comp-coral-hover: #ea580c;
+  --comp-coral-light: rgba(249, 115, 22, 0.1);
+  --comp-coral-border: rgba(249, 115, 22, 0.26);
+  --o: #f97316;
+  --r: #ef4444;
+
+  --mastery-green: #10b981;
+  --mastery-green-hover: #059669;
+  --mastery-green-light: rgba(16, 185, 129, 0.1);
+  --mastery-green-border: rgba(16, 185, 129, 0.25);
+  --g: #10b981;
+
+  --streak-gold: #f59e0b;
+  --streak-gold-hover: #d97706;
+  --streak-gold-light: rgba(245, 158, 11, 0.12);
+  --streak-gold-border: rgba(245, 158, 11, 0.28);
+  --y: #f59e0b;
+
+  --social-pink: #ec4899;
+  --social-pink-hover: #db2777;
+  --social-pink-light: rgba(236, 72, 153, 0.1);
+  --social-pink-border: rgba(236, 72, 153, 0.25);
+
+  /* Light Background & Surfaces */
+  --bg: #f8fafc;
+  --bg-grad: radial-gradient(1100px 600px at 0% -5%, rgba(79, 70, 229, 0.07) 0%, transparent 60%),
+             radial-gradient(900px 500px at 100% 0%, rgba(236, 72, 153, 0.06) 0%, transparent 50%),
+             radial-gradient(800px 600px at 50% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+             #f8fafc;
+  --card: #ffffff;
+  --card-grad: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+  --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
+  --card-shadow-hover: 0 20px 30px -8px rgba(15, 23, 42, 0.09), 0 10px 15px -5px rgba(15, 23, 42, 0.04);
+  --line: #e2e8f0;
+  --line-subtle: #f1f5f9;
+
+  /* Typography */
+  --tx: #0f172a;
+  --tx-sec: #334155;
+  --mut: #64748b;
+
+  /* Inputs & Options */
+  --input-bg: #ffffff;
+  --opt-bg: #f8fafc;
+  --opt-hover: #f1f5f9;
+
+  /* Component Colors */
+  --green-bg: #ecfdf5;
+  --green-border: #a7f3d0;
+  --green-tx: #065f46;
+  --yellow-bg: #fffbeb;
+  --yellow-border: #fde68a;
+  --yellow-tx: #92400e;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
+  --red-tx: #991b1b;
+  --grey-bg: #f8fafc;
+  --grey-border: #e2e8f0;
+  --blue-bg: #eff6ff;
+  --blue-border: #bfdbfe;
+
+  --spotlight-bg: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+  --spotlight-border: #ddd6fe;
+  --radar-poly: rgba(79, 70, 229, 0.16);
+  --table-border: #f1f5f9;
+
+  --header-bg: rgba(255, 255, 255, 0.88);
+  --header-border: rgba(226, 232, 240, 0.85);
+  --footer-bg: #ffffff;
 }
 
-/* DARK THEME */
-html[data-theme="dark"]{
-  --bg:#0b1020;
-  --bg-grad:radial-gradient(1200px 600px at 10% -10%,#1d2a63 0,transparent 60%),#0b1020;
-  --card:#141b34;
-  --card-grad:linear-gradient(180deg,#161e3a,#141b34);
-  --card-shadow:0 10px 30px rgba(0,0,0,0.45);
-  --line:#243056;
-  --tx:#e8ecff;
-  --mut:#8f9bc7;
-  --input-bg:#0e1430;
-  --opt-bg:#0e1430;
-  --opt-hover:#141b34;
-  --a:#6c7bff;
-  --b:#22d3b6;
-  --g:#22c55e;
-  --y:#f5b942;
-  --r:#ef4565;
-  --o:#f97316;
-  --green-bg:rgba(34,197,94,0.12);
-  --green-border:rgba(34,197,94,0.35);
-  --green-tx:#4ade80;
-  --yellow-bg:rgba(245,185,66,0.12);
-  --yellow-border:rgba(245,185,66,0.35);
-  --yellow-tx:#fbbf24;
-  --red-bg:rgba(239,69,101,0.12);
-  --red-border:rgba(239,69,101,0.35);
-  --red-tx:#f87171;
-  --grey-bg:rgba(143,155,199,0.08);
-  --grey-border:rgba(143,155,199,0.2);
-  --blue-bg:rgba(108,123,255,0.12);
-  --blue-border:rgba(108,123,255,0.35);
-  --spotlight-bg:linear-gradient(135deg,#1d2a63,#1a3050);
-  --spotlight-border:rgba(108,123,255,0.28);
-  --radar-poly:rgba(108,123,255,0.25);
-  --table-border:rgba(36,48,86,0.4);
+html[data-theme="dark"] {
+  --electric: #6366f1;
+  --electric-hover: #818cf8;
+  --electric-light: rgba(99, 102, 241, 0.15);
+  --electric-border: rgba(99, 102, 241, 0.35);
+  --a: #6366f1;
+  --a-hover: #818cf8;
+
+  --ai-violet: #a855f7;
+  --ai-violet-hover: #c084fc;
+  --ai-violet-light: rgba(168, 85, 247, 0.15);
+  --ai-violet-border: rgba(168, 85, 247, 0.35);
+  --b: #22d3ee;
+
+  --comp-coral: #fb923c;
+  --comp-coral-hover: #f97316;
+  --comp-coral-light: rgba(249, 115, 22, 0.15);
+  --comp-coral-border: rgba(249, 115, 22, 0.35);
+  --o: #fb923c;
+  --r: #f87171;
+
+  --mastery-green: #34d399;
+  --mastery-green-hover: #10b981;
+  --mastery-green-light: rgba(52, 211, 153, 0.15);
+  --mastery-green-border: rgba(52, 211, 153, 0.35);
+  --g: #34d399;
+
+  --streak-gold: #fbbf24;
+  --streak-gold-hover: #f59e0b;
+  --streak-gold-light: rgba(251, 191, 36, 0.15);
+  --streak-gold-border: rgba(251, 191, 36, 0.35);
+  --y: #fbbf24;
+
+  --social-pink: #f472b6;
+  --social-pink-hover: #ec4899;
+  --social-pink-light: rgba(244, 114, 182, 0.15);
+  --social-pink-border: rgba(244, 114, 182, 0.35);
+
+  /* Dark Background & Surfaces */
+  --bg: #090d16;
+  --bg-grad: radial-gradient(1200px 600px at 0% -5%, rgba(99, 102, 241, 0.16) 0%, transparent 60%),
+             radial-gradient(1000px 500px at 100% 0%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+             radial-gradient(800px 600px at 50% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+             #090d16;
+  --card: #121829;
+  --card-grad: linear-gradient(180deg, #151d33 0%, #101524 100%);
+  --card-shadow: 0 14px 35px -6px rgba(0, 0, 0, 0.65), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --card-shadow-hover: 0 22px 45px -8px rgba(0, 0, 0, 0.85), 0 0 20px rgba(99, 102, 241, 0.2);
+  --line: #1e283d;
+  --line-subtle: #172033;
+
+  /* Typography */
+  --tx: #f8fafc;
+  --tx-sec: #cbd5e1;
+  --mut: #94a3b8;
+
+  /* Inputs & Options */
+  --input-bg: #0d1220;
+  --opt-bg: #0e1424;
+  --opt-hover: #161e36;
+
+  /* Component Colors */
+  --green-bg: rgba(52, 211, 153, 0.12);
+  --green-border: rgba(52, 211, 153, 0.35);
+  --green-tx: #6ee7b7;
+  --yellow-bg: rgba(251, 191, 36, 0.12);
+  --yellow-border: rgba(251, 191, 36, 0.35);
+  --yellow-tx: #fde68a;
+  --red-bg: rgba(248, 113, 113, 0.12);
+  --red-border: rgba(248, 113, 113, 0.35);
+  --red-tx: #fca5a5;
+  --grey-bg: rgba(148, 163, 184, 0.08);
+  --grey-border: rgba(148, 163, 184, 0.2);
+  --blue-bg: rgba(99, 102, 241, 0.14);
+  --blue-border: rgba(99, 102, 241, 0.35);
+
+  --spotlight-bg: linear-gradient(135deg, #161e38 0%, #1a1533 100%);
+  --spotlight-border: rgba(168, 85, 247, 0.3);
+  --radar-poly: rgba(99, 102, 241, 0.28);
+  --table-border: rgba(30, 40, 61, 0.6);
+
+  --header-bg: rgba(9, 13, 22, 0.88);
+  --header-border: rgba(30, 40, 61, 0.85);
+  --footer-bg: #0d1220;
 }
 
-*{box-sizing:border-box;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg-grad);color:var(--tx);min-height:100vh}
-.wrap{max-width:1100px;margin:auto;padding:16px 20px}
-/* NAV */
-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-bottom:24px}
-.logo{font-weight:800;font-size:22px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent;cursor:pointer;white-space:nowrap}
-#nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#nav-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-/* CARDS */
-.card{background:var(--card-grad);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:var(--card-shadow)}
-.card-sm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
-h2{margin:0 0 14px;font-size:18px;color:var(--tx)}h3{margin:0 0 10px;font-size:15px;color:var(--tx)}
-/* INPUTS */
-input,select,textarea{width:100%;background:var(--input-bg);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:12px;margin:5px 0 12px;font:inherit}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(79,70,229,0.12)}
-label{font-size:12px;color:var(--mut);font-weight:500}
-/* BUTTONS */
-button{background:linear-gradient(90deg,var(--a),#8b5cf6);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:600;cursor:pointer;font:inherit;font-size:14px}
-button:hover{opacity:.95}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
-button.ghost:hover{border-color:var(--a);color:var(--a);background:var(--blue-bg)}
-button.danger{background:linear-gradient(90deg,var(--r),#c0392b)}
-button.sm{padding:6px 12px;font-size:13px}
-button:disabled{opacity:.5;cursor:not-allowed}
-/* GRID */
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
-.stat{text-align:center;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow)}
-.stat b{font-size:28px;display:block;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}
-.stat span{color:var(--mut);font-size:12px}
-/* TILES */
-.tile{padding:12px 14px;border-radius:12px;margin:5px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px;border:1px solid transparent}
-.green{background:var(--green-bg);border-color:var(--green-border);color:var(--green-tx)}
-.yellow{background:var(--yellow-bg);border-color:var(--yellow-border);color:var(--yellow-tx)}
-.red{background:var(--red-bg);border-color:var(--red-border);color:var(--red-tx)}
-.grey{background:var(--grey-bg);border-color:var(--grey-border);color:var(--tx)}
-.blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--tx)}
-/* QUIZ */
-.opt{display:block;width:100%;text-align:left;background:var(--opt-bg);border:1px solid var(--line);color:var(--tx);margin:8px 0;padding:14px;border-radius:12px}
-.opt:hover{background:var(--opt-hover);border-color:var(--a)}
-.opt.sel{border-color:var(--b);background:var(--blue-bg)}
-.bar{height:6px;background:var(--line);border-radius:9px;margin-bottom:18px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:9px;transition:width .3s}
-.mrow{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.mrow select{width:55%;margin:4px 0}
-/* TEXT UTILS */
-.err{color:var(--r);font-size:14px;min-height:16px;margin:4px 0}
-.ok{color:var(--g)}.bad{color:var(--r)}.mut{color:var(--mut);font-size:13px}
-.rev{border-left:3px solid var(--line);padding-left:14px;margin:12px 0}
-.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin:2px}
-.tag-g{background:var(--green-bg);color:var(--green-tx);border:1px solid var(--green-border)}
-.tag-y{background:var(--yellow-bg);color:var(--yellow-tx);border:1px solid var(--yellow-border)}
-.tag-r{background:var(--red-bg);color:var(--red-tx);border:1px solid var(--red-border)}
-.tag-b{background:var(--blue-bg);color:var(--a);border:1px solid var(--blue-border)}
-.tag-o{background:rgba(249,115,22,0.12);color:var(--o);border:1px solid rgba(249,115,22,0.3)}
-/* BADGE */
-.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.user-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
-.user-row:last-child{border-bottom:0}
-/* NOTIF BADGE */
-.notif-badge{position:relative;display:inline-block}
-.notif-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:var(--r);border-radius:50%;border:2px solid var(--bg)}
-/* RANK TABLE */
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--mut);font-size:12px;padding:10px;text-align:left;border-bottom:1px solid var(--line)}
-td{padding:10px;border-bottom:1px solid var(--table-border)}
-tr:last-child td{border-bottom:0}
-tr.me td{background:var(--blue-bg);font-weight:600}
-/* PROGRESS RING */
-.prog{stroke-dasharray:251;stroke-dashoffset:var(--pct,0);transition:stroke-dashoffset .6s}
-/* SPOTLIGHT */
-.spotlight{background:var(--spotlight-bg);border:1px solid var(--spotlight-border);border-radius:16px;padding:18px;margin-bottom:14px}
-.spotlight h4{margin:0 0 4px;font-size:15px;color:var(--b)}
-/* TABS */
-.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
-.tab{padding:8px 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:500;color:var(--mut);background:var(--card)}
-.tab:hover{border-color:var(--a);color:var(--a)}
-.tab.active{background:linear-gradient(90deg,var(--a),#8b5cf6);border-color:transparent;color:#fff}
-/* ADMIN SECTION */
-.admin-metric{text-align:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow)}
-.admin-metric b{font-size:32px;display:block;color:var(--tx)}
-.admin-metric small{color:var(--mut);font-size:12px}
-/* CHART BARS */
-.bar-chart{display:flex;flex-direction:column;gap:6px}
-.bar-row{display:grid;grid-template-columns:120px 1fr 50px;align-items:center;gap:8px;font-size:13px}
-.bar-fill{height:8px;background:linear-gradient(90deg,var(--a),var(--b));border-radius:4px;min-width:4px}
-/* CHAT / TALKING SYSTEM */
-.chat-container{display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:480px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--card-shadow);margin-bottom:18px}
-.chat-sidebar{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
-.chat-sidebar-header{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-.conv-list{overflow-y:auto;flex:1;max-height:420px}
-.conv-item{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:10px}
-.conv-item:hover{background:var(--opt-hover)}
-.conv-item.active{background:var(--blue-bg);border-left:3px solid var(--a)}
-.chat-main{display:flex;flex-direction:column;background:var(--card);min-height:400px}
-.chat-header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--card)}
-.chat-messages{flex:1;padding:16px;overflow-y:auto;max-height:360px;display:flex;flex-direction:column;gap:10px}
-.msg-bubble{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word}
-.msg-mine{align-self:flex-end;background:linear-gradient(90deg,var(--a),#8b5cf6);color:#fff;border-bottom-right-radius:4px}
-.msg-theirs{align-self:flex-start;background:var(--input-bg);border:1px solid var(--line);color:var(--tx);border-bottom-left-radius:4px}
-.msg-time{font-size:10px;opacity:.75;margin-top:4px;text-align:right}
-.chat-input-row{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:var(--card)}
-.chat-input-row input{margin:0;flex:1}
-@media(max-width:700px){.chat-container{grid-template-columns:1fr}.chat-sidebar{max-height:180px}}
-/* RESPONSIVE */
-@media(max-width:650px){.row,.row3{grid-template-columns:1fr}.grid,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><div class="wrap">
-<nav>
-  <div class="logo" onclick="home()">🎓 LearnHub</div>
-  <div id="nav-right">
-    <div id="nav-links"></div>
-    <button class="ghost sm" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark mode" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:6px 12px;border-radius:10px;cursor:pointer">
-      <span id="theme-icon">🌙</span> <span id="theme-text">Dark</span>
+/* Base Reset & Fonts */
+*, *::before, *::after { box-sizing: border-box; transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--bg-grad);
+  color: var(--tx);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, .brand-title, .stat b, .podium-num, .module-badge {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* App Layout Shell */
+.app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+.main-content { flex: 1; padding: 24px 0 60px; }
+.wrap { max-width: 1140px; margin: auto; padding: 0 20px; }
+
+/* ── STICKY GLASS HEADER ─────────────────────────────────────────────── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--header-border);
+}
+.header-inner {
+  max-width: 1140px;
+  margin: auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Brand Lockup: LearnHub + Optimus Orien */
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+  font-size: 19px;
+  color: #fff;
+  transition: transform .2s ease;
+}
+.brand-lockup:hover .brand-badge { transform: rotate(-5deg) scale(1.05); }
+.brand-text { display: flex; flex-direction: column; }
+.brand-title {
+  font-size: 21px;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--electric), var(--ai-violet) 55%, var(--social-pink) 100%);
+  -webkit-background-clip: text;
+  color: transparent;
+  line-height: 1.1;
+}
+.brand-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mut);
+  margin-top: 1px;
+}
+.brand-sub b, .brand-sub strong { color: var(--tx-sec); font-weight: 700; }
+
+/* Navigation Links (Desktop) */
+.nav-shell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: center;
+}
+.nav-link {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--mut);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+.nav-link:hover { color: var(--tx); background: var(--opt-hover); border-color: var(--line); }
+.nav-link.active {
+  color: var(--electric);
+  background: var(--electric-light);
+  border-color: var(--electric-border);
+}
+
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.nav-user-stats { display: flex; align-items: center; gap: 6px; }
+.user-pill-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.streak-pill { background: var(--streak-gold-light); color: var(--streak-gold); border: 1px solid var(--streak-gold-border); }
+.xp-pill { background: var(--electric-light); color: var(--electric); border: 1px solid var(--electric-border); }
+
+.nav-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  background: var(--opt-bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.nav-user-pill:hover { border-color: var(--electric); }
+.pill-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.theme-toggle-btn {
+  background: var(--opt-bg);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-weight: 600;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.theme-toggle-btn:hover { border-color: var(--electric); color: var(--electric); background: var(--electric-light); }
+.mobile-menu-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--tx);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.dev-plan-sel {
+  width: auto;
+  display: inline;
+  padding: 5px 8px;
+  margin: 0 4px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--input-bg);
+}
+.btn-join {
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ── CARDS & SURFACES ─────────────────────────────────────────────────── */
+.card {
+  background: var(--card-grad);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--card-shadow);
+  position: relative;
+}
+.card:hover { border-color: var(--line); }
+.card-sm {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--card-shadow);
+}
+h2 { margin: 0 0 16px; font-size: 20px; color: var(--tx); display: flex; align-items: center; gap: 8px; font-weight: 800; }
+h3 { margin: 0 0 12px; font-size: 16px; color: var(--tx); font-weight: 700; }
+
+/* Module Accent Pills */
+.module-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+.badge-ai { background: var(--ai-violet-light); color: var(--ai-violet); border: 1px solid var(--ai-violet-border); }
+.badge-comp { background: var(--comp-coral-light); color: var(--comp-coral); border: 1px solid var(--comp-coral-border); }
+.badge-mastery { background: var(--mastery-green-light); color: var(--mastery-green); border: 1px solid var(--mastery-green-border); }
+.badge-social { background: var(--social-pink-light); color: var(--social-pink); border: 1px solid var(--social-pink-border); }
+.badge-rewards { background: var(--streak-gold-light); color: var(--streak-gold); border: 1px solid var(--streak-gold-border); }
+
+/* ── HERO BANNER ──────────────────────────────────────────────────────── */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.09) 0%, rgba(139, 92, 246, 0.1) 45%, rgba(236, 72, 153, 0.07) 100%);
+  border: 1px solid var(--electric-border);
+  border-radius: 22px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-greet { font-size: 26px; font-weight: 800; margin: 0 0 6px; }
+.hero-sub { color: var(--mut); font-size: 14px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Action Cards */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.action-card {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--card-shadow);
+}
+.action-card:hover { transform: translateY(-3px); box-shadow: var(--card-shadow-hover); }
+.action-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.action-title { font-weight: 700; font-size: 14px; color: var(--tx); margin-bottom: 2px; }
+.action-desc { font-size: 12px; color: var(--mut); line-height: 1.3; }
+
+/* ── INPUTS & BUTTONS ─────────────────────────────────────────────────── */
+input, select, textarea {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin: 5px 0 14px;
+  font: inherit;
+  font-size: 14px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--electric);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+label { font-size: 12px; color: var(--mut); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+
+button {
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  color: #fff;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button:hover { opacity: .95; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35); }
+button.ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--tx);
+  box-shadow: none;
+}
+button.ghost:hover {
+  border-color: var(--electric);
+  color: var(--electric);
+  background: var(--electric-light);
+  transform: none;
+  box-shadow: none;
+}
+button.danger {
+  background: linear-gradient(135deg, var(--r), #b91c1c);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+button.sm { padding: 6px 14px; font-size: 13px; border-radius: 10px; }
+button:disabled { opacity: .5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+/* ── GRIDS & RESPONSIVE LAYOUTS ───────────────────────────────────────── */
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.grid3 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+/* Stats Counters */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.stat {
+  text-align: center;
+  padding: 16px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+.stat:hover { border-color: var(--electric-border); }
+.stat b {
+  font-size: 30px;
+  display: block;
+  background: linear-gradient(90deg, var(--electric), var(--ai-violet));
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.stat span { color: var(--mut); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── STATUS TILES ─────────────────────────────────────────────────────── */
+.tile {
+  padding: 13px 16px;
+  border-radius: 14px;
+  margin: 7px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-tx); }
+.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-tx); }
+.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-tx); }
+.grey { background: var(--grey-bg); border-color: var(--grey-border); color: var(--tx); }
+.blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--tx); }
+
+/* ── QUIZ PLAYER ──────────────────────────────────────────────────────── */
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--opt-bg);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  margin: 10px 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.opt:hover { background: var(--opt-hover); border-color: var(--electric); transform: translateX(2px); }
+.opt.sel { border-color: var(--electric); background: var(--electric-light); font-weight: 700; color: var(--electric); }
+.bar { height: 8px; background: var(--line); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--electric), var(--ai-violet)); border-radius: 10px; transition: width .3s cubic-bezier(0.4, 0, 0.2, 1); }
+.mrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 8px 0; }
+.mrow select { width: 55%; margin: 0; }
+
+/* ── TAGS & BADGES ────────────────────────────────────────────────────── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 2px;
+}
+.tag-g { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-border); }
+.tag-y { background: var(--yellow-bg); color: var(--yellow-tx); border: 1px solid var(--yellow-border); }
+.tag-r { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-border); }
+.tag-b { background: var(--blue-bg); color: var(--electric); border: 1px solid var(--blue-border); }
+.tag-o { background: var(--comp-coral-light); color: var(--comp-coral); border: 1px solid var(--comp-coral-border); }
+
+/* Avatar & User Rows */
+.avatar {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+}
+.user-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.user-row:last-child { border-bottom: 0; }
+
+/* Notifications */
+.notif-badge { position: relative; display: inline-block; }
+.notif-dot {
+  position: absolute; top: -3px; right: -3px;
+  width: 10px; height: 10px;
+  background: var(--r);
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { color: var(--mut); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+td { padding: 12px 10px; border-bottom: 1px solid var(--table-border); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tr.me td { background: var(--electric-light); font-weight: 700; color: var(--electric); }
+
+/* Spotlights & Champions */
+.spotlight {
+  background: var(--spotlight-bg);
+  border: 1px solid var(--spotlight-border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+}
+.spotlight h4 { margin: 0 0 6px; font-size: 14px; color: var(--ai-violet); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Tabs */
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab {
+  padding: 9px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--mut);
+  background: var(--card);
+}
+.tab:hover { border-color: var(--electric); color: var(--electric); }
+.tab.active {
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+/* ── PODIUM STYLING (Leaderboard Top 3) ───────────────────────────────── */
+.podium-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 14px;
+  align-items: end;
+  margin: 16px 0 24px;
+}
+.podium-card {
+  text-align: center;
+  padding: 20px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+  position: relative;
+}
+.podium-1 {
+  border: 2px solid var(--streak-gold);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--card) 100%);
+  box-shadow: 0 10px 25px rgba(245, 158, 11, 0.2);
+  transform: translateY(-8px);
+}
+.podium-2 {
+  border: 2px solid #94a3b8;
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.08) 0%, var(--card) 100%);
+}
+.podium-3 {
+  border: 2px solid #d97706;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.08) 0%, var(--card) 100%);
+}
+.podium-medal { font-size: 32px; margin-bottom: 6px; }
+.podium-name { font-weight: 800; font-size: 15px; margin-bottom: 2px; }
+.podium-pts { font-size: 13px; font-weight: 700; color: var(--electric); }
+
+/* ── CHAT & MESSAGING ─────────────────────────────────────────────────── */
+.chat-container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 520px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 20px;
+}
+.chat-sidebar { border-right: 1px solid var(--line); display: flex; flex-direction: column; background: var(--card); }
+.chat-sidebar-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.conv-list { overflow-y: auto; flex: 1; max-height: 440px; }
+.conv-item {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line-subtle);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.conv-item:hover { background: var(--opt-hover); }
+.conv-item.active { background: var(--electric-light); border-left: 3px solid var(--electric); }
+.chat-main { display: flex; flex-direction: column; background: var(--card); min-height: 440px; }
+.chat-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.chat-messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.msg-bubble { max-width: 75%; padding: 11px 16px; border-radius: 16px; font-size: 14px; line-height: 1.45; word-break: break-word; }
+.msg-mine { align-self: flex-end; background: linear-gradient(135deg, var(--electric), var(--ai-violet)); color: #fff; border-bottom-right-radius: 4px; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2); }
+.msg-theirs { align-self: flex-start; background: var(--input-bg); border: 1px solid var(--line); color: var(--tx); border-bottom-left-radius: 4px; }
+.msg-time { font-size: 10px; opacity: .75; margin-top: 4px; text-align: right; }
+.chat-input-row { padding: 14px 18px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+.chat-input-row input { margin: 0; flex: 1; border-radius: 12px; }
+
+/* ── AUTH BRAND BADGE ─────────────────────────────────────────────────── */
+.auth-brand-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.auth-brand-logo {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--electric), var(--ai-violet));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
+}
+.auth-brand-title {
+  font-size: 24px;
+  font-weight: 900;
+  font-family: 'Outfit', sans-serif;
+  background: linear-gradient(90deg, var(--electric), var(--ai-violet));
+  -webkit-background-clip: text;
+  color: transparent;
+  line-height: 1.1;
+}
+.auth-brand-parent { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut); margin-top: 2px; }
+.auth-brand-parent b, .auth-brand-parent strong { color: var(--tx-sec); font-weight: 700; }
+
+/* ── FOOTER ───────────────────────────────────────────────────────────── */
+.site-footer {
+  background: var(--footer-bg);
+  border-top: 1px solid var(--line);
+  padding: 32px 0 28px;
+  margin-top: 60px;
+}
+.footer-inner {
+  max-width: 1140px;
+  margin: auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.footer-left { max-width: 480px; }
+.footer-brand {
+  font-size: 18px;
+  font-weight: 800;
+  font-family: 'Outfit', sans-serif;
+  background: linear-gradient(90deg, var(--electric), var(--ai-violet));
+  -webkit-background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+.footer-parent { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mut); margin: 2px 0 6px; }
+.footer-parent strong { color: var(--tx-sec); }
+.footer-desc { font-size: 13px; color: var(--mut); line-height: 1.45; }
+.footer-right { text-align: right; }
+.footer-badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 8px; }
+.f-badge { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--opt-bg); border: 1px solid var(--line); color: var(--tx-sec); }
+.footer-copy { font-size: 12px; color: var(--mut); }
+
+/* ── MOBILE BOTTOM BAR ────────────────────────────────────────────────── */
+.mobile-bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 64px;
+  background: var(--header-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  display: none;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  padding: 0 8px;
+}
+.m-nav-item {
+  background: transparent;
+  border: 0;
+  color: var(--mut);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 10px;
+  cursor: pointer;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 600;
+  flex: 1;
+}
+.m-nav-item:hover { transform: none; box-shadow: none; }
+.m-nav-icon { font-size: 20px; line-height: 1; }
+.m-nav-item.active { color: var(--electric); font-weight: 800; }
+
+.mobile-drawer {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── RESPONSIVE MEDIA QUERIES ─────────────────────────────────────────── */
+@media(max-width: 900px) {
+  .nav-shell { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+  .mobile-bottom-bar { display: flex !important; }
+  .main-content { padding-bottom: 90px; }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .footer-right { text-align: center; }
+  .footer-badges { justify-content: center; }
+}
+
+@media(max-width: 700px) {
+  .chat-container { grid-template-columns: 1fr; }
+  .chat-sidebar { max-height: 200px; }
+  .row, .row3 { grid-template-columns: 1fr; }
+  .grid, .grid3 { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .podium-wrap { grid-template-columns: 1fr; }
+  .hero-banner { padding: 20px; }
+}
+</style></head><body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-lockup" onclick="home()" role="button" tabindex="0">
+        <div class="brand-badge">⚡</div>
+        <div class="brand-text">
+          <div class="brand-title">LearnHub</div>
+          <div class="brand-sub">A product of <b>Optimus Orien</b></div>
+        </div>
+      </div>
+      <div class="nav-shell" id="nav-links"></div>
+      <div class="nav-actions">
+        <div id="nav-user-stats" class="nav-user-stats"></div>
+        <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark mode">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dark</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation">
+          <span>☰</span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer" style="display:none">
+      <div id="mobile-drawer-links" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="wrap">
+      <div id="app"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <div class="footer-brand">⚡ LearnHub</div>
+        <div class="footer-parent">A product of <strong>Optimus Orien</strong></div>
+        <div class="footer-desc">International AI-Powered Learning, Competitive Quizzing &amp; Global Student Networking Ecosystem</div>
+      </div>
+      <div class="footer-right">
+        <div class="footer-badges">
+          <span class="f-badge">🤖 AI Quizzes</span>
+          <span class="f-badge">🏆 World Tournaments</span>
+          <span class="f-badge">👯 Study Twins</span>
+          <span class="f-badge">🛡️ Age 13+ Protected</span>
+        </div>
+        <div class="footer-copy">© 2026 Optimus Orien. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-bar" id="mobile-bottom-bar" style="display:none">
+    <button class="m-nav-item" onclick="home()" id="mnav-home">
+      <span class="m-nav-icon">🏠</span><span class="m-nav-label">Home</span>
     </button>
-  </div>
-</nav>
-<div id="app"></div>
+    <button class="m-nav-item" onclick="studyPage()" id="mnav-study">
+      <span class="m-nav-icon">✨</span><span class="m-nav-label">AI Study</span>
+    </button>
+    <button class="m-nav-item" onclick="official()" id="mnav-compete">
+      <span class="m-nav-icon">🏆</span><span class="m-nav-label">Compete</span>
+    </button>
+    <button class="m-nav-item" onclick="comm()" id="mnav-community">
+      <span class="m-nav-icon">👥</span><span class="m-nav-label">Social</span>
+    </button>
+    <button class="m-nav-item" onclick="profilePage()" id="mnav-profile">
+      <span class="m-nav-icon">👤</span><span class="m-nav-label">Profile</span>
+    </button>
+  </nav>
 </div>
 
 <script>
@@ -249,22 +1032,76 @@ function route() {
 
 // ═══════════════════════════════ NAV ═════════════════════════════════════════
 let UNREAD = 0;
+function toggleMobileMenu(force) {
+  const el = document.getElementById('mobile-drawer');
+  if (!el) return;
+  if (typeof force === 'boolean') el.style.display = force ? 'flex' : 'none';
+  else el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+}
+
 function renderNav() {
-  if (!U) { document.getElementById('nav-links').innerHTML = ''; return; }
-  document.getElementById('nav-links').innerHTML = `
-    <button class="ghost sm" onclick="home()">🏠 Home</button>
-    <button class="ghost sm" onclick="studyPage()">✨ Study</button>
-    <button class="ghost sm" onclick="official()">🏆 Compete</button>
-    <button class="ghost sm" onclick="board()">📊 Ranks</button>
-    <button class="ghost sm" onclick="comm()">💬 Community</button>
-    <button class="ghost sm" onclick="rewardsPage()">🎖 Rewards</button>
-    <button class="ghost sm" onclick="plansPage()">💎 Plans</button>
-    ${U.admin ? '<button class="ghost sm" onclick="adminPage()">⚙️ Admin</button>' : ''}
-    <span class="notif-badge"><button class="ghost sm" onclick="notifsPage()">🔔${UNREAD > 0 ? `<span class="notif-dot"></span>` : ''}</button></span>
-    <button class="ghost sm" onclick="profilePage()">👤 ${esc(U.name.split(' ')[0])}</button>
-    ${U.dev ? `<select onchange="plan(this.value)" style="width:auto;display:inline;padding:6px;margin:0 4px;border-radius:8px"><option disabled>Dev plan</option>${['free','sprint','pro'].map(p=>`<option ${p==U.plan?'selected':''}>${p}</option>`).join('')}</select>` : ''}
-    <button class="ghost sm" onclick="logout()">Out</button>
+  const nl = document.getElementById('nav-links');
+  const mnl = document.getElementById('mobile-drawer-links');
+  const statsEl = document.getElementById('nav-user-stats');
+  const botBar = document.getElementById('mobile-bottom-bar');
+
+  if (!U) {
+    const guestLinks = `
+      <button class="btn-join" onclick="auth('register');toggleMobileMenu(false)">🎓 Join Free</button>
+      <button class="nav-link" onclick="auth('login');toggleMobileMenu(false)">Log In</button>
+    `;
+    if (nl) nl.innerHTML = guestLinks;
+    if (mnl) mnl.innerHTML = guestLinks;
+    if (statsEl) statsEl.innerHTML = '';
+    if (botBar) botBar.style.display = 'none';
+    updateThemeBtn();
+    return;
+  }
+
+  if (botBar) botBar.style.display = 'flex';
+
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <div class="user-pill-stat streak-pill" title="Daily Learning Streak">🔥 <b>${U.streak || 0}</b></div>
+      <div class="user-pill-stat xp-pill" title="Total Experience Points">⚡ <b>${U.xp || 0}</b></div>
+    `;
+  }
+
+  const navHtml = `
+    <button class="nav-link ${PAGE==='home'?'active':''}" onclick="home();toggleMobileMenu(false)">🏠 Home</button>
+    <button class="nav-link ${PAGE==='study'?'active':''}" onclick="studyPage();toggleMobileMenu(false)">✨ AI Study</button>
+    <button class="nav-link ${PAGE==='official'?'active':''}" onclick="official();toggleMobileMenu(false)">🏆 Compete</button>
+    <button class="nav-link ${PAGE==='board'?'active':''}" onclick="board();toggleMobileMenu(false)">📊 Ranks</button>
+    <button class="nav-link ${PAGE==='community'?'active':''}" onclick="comm();toggleMobileMenu(false)">👥 Community</button>
+    <button class="nav-link ${PAGE==='rewards'?'active':''}" onclick="rewardsPage();toggleMobileMenu(false)">🎖 Rewards</button>
+    <button class="nav-link ${PAGE==='plans'?'active':''}" onclick="plansPage();toggleMobileMenu(false)">💎 Plans</button>
+    ${U.admin ? `<button class="nav-link ${PAGE==='admin'?'active':''}" onclick="adminPage();toggleMobileMenu(false)">⚙️ Admin</button>` : ''}
+    <span class="notif-badge">
+      <button class="nav-link ${PAGE==='notifs'?'active':''}" onclick="notifsPage();toggleMobileMenu(false)" title="Notifications" style="padding:6px 10px">
+        🔔${UNREAD > 0 ? `<span class="notif-dot"></span>` : ''}
+      </button>
+    </span>
+    <button class="nav-user-pill" onclick="profilePage();toggleMobileMenu(false)" title="My Profile">
+      <span class="pill-avatar">${(U.name || 'U')[0].toUpperCase()}</span>
+      <span>${esc(U.name.split(' ')[0])}</span>
+    </button>
+    ${U.dev ? `<select onchange="plan(this.value)" class="dev-plan-sel"><option disabled>Dev plan</option>${['free','sprint','pro'].map(p=>`<option ${p==U.plan?'selected':''}>${p}</option>`).join('')}</select>` : ''}
+    <button class="nav-link" onclick="logout()" title="Log out" style="padding:6px 10px">🚪</button>
   `;
+
+  if (nl) nl.innerHTML = navHtml;
+  if (mnl) mnl.innerHTML = navHtml;
+
+  ['home', 'study', 'compete', 'community', 'profile'].forEach(k => {
+    const el = document.getElementById(`mnav-${k}`);
+    if (el) el.classList.remove('active');
+  });
+  if (PAGE === 'home') document.getElementById('mnav-home')?.classList.add('active');
+  if (PAGE === 'study') document.getElementById('mnav-study')?.classList.add('active');
+  if (PAGE === 'official') document.getElementById('mnav-compete')?.classList.add('active');
+  if (PAGE === 'community') document.getElementById('mnav-community')?.classList.add('active');
+  if (PAGE === 'profile') document.getElementById('mnav-profile')?.classList.add('active');
+
   updateThemeBtn();
 }
 
@@ -284,11 +1121,17 @@ function auth(mode = 'login') {
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const days = Array.from({length: 31}, (_,i) => i + 1);
 
-  app().innerHTML = `<div class="card" style="max-width:460px;margin:40px auto">
-    <div style="text-align:center;margin-bottom:18px">
-      <div style="font-size:36px">${reg ? '🎓' : '👋'}</div>
-      <h2 style="margin:6px 0">${reg ? 'Create your account' : 'Welcome back'}</h2>
-      <p class="mut" style="margin:0">${reg ? 'Join thousands of students worldwide' : 'Log in to continue learning'}</p>
+  app().innerHTML = `<div class="card" style="max-width:480px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
+    <div class="auth-brand-badge">
+      <div class="auth-brand-logo">⚡</div>
+      <div>
+        <div class="auth-brand-title">LearnHub</div>
+        <div class="auth-brand-parent">A product of <strong>Optimus Orien</strong></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-bottom:20px">
+      <h2 style="margin:0 0 6px;justify-content:center">${reg ? '🎓 Create Student Account' : '👋 Welcome Back'}</h2>
+      <p class="mut" style="margin:0;font-size:13.5px">${reg ? 'Join students, scholars & learners from 50+ countries' : 'Log in to access your quizzes, twins & ranks'}</p>
     </div>
     ${reg ? `
       <label>Full name</label>
@@ -412,83 +1255,154 @@ async function home() {
   const weak = mastery.filter(x => x.status === 'red');
   const xpLvl = 1 + Math.floor(Math.sqrt((U.xp || 0) / 100));
 
+  const greenCount = mastery.filter(x => x.status === 'green').length;
+  const yellowCount = mastery.filter(x => x.status === 'yellow').length;
+  const redCount = weak.length;
+  const planTag = U.plan === 'pro' ? '👑 Scholar Pro' : U.plan === 'sprint' ? '⚡ Exam Sprint' : '🌱 Free Learner';
+
   app().innerHTML = `
-    <div class="stats">
-      <div class="stat"><b>${U.xp || 0}</b><span>Total XP</span></div>
-      <div class="stat"><b>Lv${xpLvl}</b><span>Level</span></div>
-      <div class="stat"><b>🔥 ${U.streak}</b><span>Day streak</span></div>
-      <div class="stat"><b>${hist.length}</b><span>Quizzes</span></div>
+    <!-- 1. PERSONALIZED HERO BANNER -->
+    <div class="hero-banner">
+      <div>
+        <div class="module-badge badge-ai">⚡ AI Learning Platform · Optimus Orien</div>
+        <h1 class="hero-greet">Welcome back, ${esc(U.name)} 👋</h1>
+        <p class="hero-sub">
+          <span>🌍 ${esc(U.country || 'Global')}</span> · 
+          <span>🎓 Grade ${esc(U.grade || 'Student')}</span> · 
+          <span class="tag tag-b">${planTag}</span>
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button onclick="studyPage()" style="background:linear-gradient(135deg,var(--ai-violet),#7c3aed)">✨ Start AI Quiz</button>
+        <button onclick="official()" style="background:linear-gradient(135deg,var(--comp-coral),#ef4444)">🏆 Tournaments</button>
+      </div>
     </div>
 
-    ${spotl.length ? `<div class="card"><h2>🏆 This Week's Champions</h2>
+    <!-- 2. QUICK STATS -->
+    <div class="stats">
+      <div class="stat"><span style="color:var(--streak-gold)">🔥 Streak</span><b style="background:linear-gradient(90deg,var(--streak-gold),#ea580c);-webkit-background-clip:text;color:transparent">${U.streak || 0}d</b><span>Daily Streak</span></div>
+      <div class="stat"><span style="color:var(--electric)">⚡ Level</span><b>Lv${xpLvl}</b><span>${U.xp || 0} Total XP</span></div>
+      <div class="stat"><span style="color:var(--mastery-green)">🎯 Mastery</span><b style="background:linear-gradient(90deg,var(--mastery-green),#059669);-webkit-background-clip:text;color:transparent">${greenCount}</b><span>Topics Mastered</span></div>
+      <div class="stat"><span style="color:var(--comp-coral)">📝 Quizzes</span><b style="background:linear-gradient(90deg,var(--comp-coral),var(--ai-violet));-webkit-background-clip:text;color:transparent">${hist.length}</b><span>Completed</span></div>
+    </div>
+
+    <!-- 3. ACTION CARDS (4 Modules) -->
+    <div class="action-grid">
+      <div class="action-card" onclick="studyPage()">
+        <div class="action-icon" style="background:var(--ai-violet-light);color:var(--ai-violet)">✨</div>
+        <div>
+          <div class="action-title">AI Study Coach</div>
+          <div class="action-desc">Generate quizzes from notes or topics</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="official()">
+        <div class="action-icon" style="background:var(--comp-coral-light);color:var(--comp-coral)">🏆</div>
+        <div>
+          <div class="action-title">International Arena</div>
+          <div class="action-desc">Compete in official live tournaments</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="comm('discover')">
+        <div class="action-icon" style="background:var(--social-pink-light);color:var(--social-pink)">👯</div>
+        <div>
+          <div class="action-title">Study Twins</div>
+          <div class="action-desc">Find peers with complementary skills</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="${weak.length ? 'redeem()' : 'studyPage()'}">
+        <div class="action-icon" style="background:var(--mastery-green-light);color:var(--mastery-green)">🎯</div>
+        <div>
+          <div class="action-title">Weakness Revision</div>
+          <div class="action-desc">${weak.length ? `${weak.length} gap topics to redeem` : '100% up to date on topics'}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. WEEKLY CHAMPIONS SPOTLIGHT (If available) -->
+    ${spotl.length ? `<div class="card">
+      <div class="module-badge badge-rewards">👑 Global Recognition</div>
+      <h2>🏆 This Week's Champions</h2>
       <div class="grid3">${spotl.map(s=>`<div class="spotlight">
         <h4>${kindLabel(s.kind)}</h4>
-        <div style="font-weight:600">${esc(s.name)} ${s.frame ? frame_icon(s.frame) : ''}</div>
+        <div style="font-weight:700;font-size:15px">${esc(s.name)} ${s.frame ? frame_icon(s.frame) : ''}</div>
         <div class="mut">${esc(s.country)} · ${esc(s.label)}</div>
-        ${s.note ? `<div style="font-size:13px;margin-top:6px;color:var(--tx)">${esc(s.note)}</div>` : ''}
+        ${s.note ? `<div style="font-size:13px;margin-top:8px;color:var(--tx)">${esc(s.note)}</div>` : ''}
       </div>`).join('')}</div></div>` : ''}
 
+    <!-- 5. MAIN HUB: AI QUIZ GENERATOR + TOPIC MASTERY -->
     <div class="grid">
-      <div class="card">
-        <h2>✨ AI Quiz Generator</h2>
+      <div class="card" style="border-top: 3px solid var(--ai-violet)">
+        <div class="module-badge badge-ai">✨ AI Assessment Engine</div>
+        <h2>Instant Quiz Generator</h2>
         <div class="row">
-          <div><label>Subject</label><input id="s" placeholder="Chemistry"></div>
-          <div><label>Topic</label><input id="t" placeholder="Isomerism"></div>
+          <div><label>Subject</label><input id="s" placeholder="e.g. Chemistry, Biology"></div>
+          <div><label>Topic</label><input id="t" placeholder="e.g. Organic Isomerism"></div>
         </div>
         <div class="row">
           <div><label>Difficulty</label><select id="d"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Ultra-Hard</option></select></div>
           <div><label>Questions (3–15)</label><input id="q" type="number" value="5" min="3" max="15"></div>
         </div>
-        <label>Paste notes (optional — quiz uses ONLY these)</label>
-        <textarea id="no" rows="3" placeholder="Paste your study notes here…"></textarea>
-        <label>Or upload a PDF (Exam Sprint / Scholar Pro)</label>
+        <label>Paste notes (optional — strictly verified)</label>
+        <textarea id="no" rows="3" placeholder="Paste your study notes or summaries here…"></textarea>
+        <label>Or upload educational PDF (Sprint / Pro)</label>
         <input type="file" id="pf" accept=".pdf" onchange="uploadPdf(this)">
         <div class="err" id="err"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="gb" onclick="genQuiz()" style="flex:1">Generate quiz</button>
-          ${weak.length ? `<button onclick="redeem()" style="flex:1;background:linear-gradient(90deg,var(--r),var(--o))">⚡ Redemption: ${esc(weak[0].topic)}</button>` : ''}
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button id="gb" onclick="genQuiz()" style="flex:1">Generate Quiz →</button>
+          ${weak.length ? `<button onclick="redeem()" style="flex:1;background:linear-gradient(135deg,var(--r),var(--comp-coral))">⚡ Fix: ${esc(weak[0].topic)}</button>` : ''}
         </div>
         <div class="err" id="err2"></div>
       </div>
 
-      <div class="card">
-        <h2>🗺️ Topic Mastery</h2>
+      <div class="card" style="border-top: 3px solid var(--mastery-green)">
+        <div class="module-badge badge-mastery">🗺️ Knowledge Intelligence</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h2 style="margin:0">Topic Mastery Heatmap</h2>
+          <div style="display:flex;gap:4px">
+            <span class="tag tag-g">${greenCount} Mastered</span>
+            <span class="tag tag-y">${yellowCount} Dev</span>
+            <span class="tag tag-r">${redCount} Weak</span>
+          </div>
+        </div>
         ${mastery.length ? mastery.slice(0,8).map(x=>`
           <div class="tile ${x.status}">
-            <span>${esc(x.subject)} › ${esc(x.topic)}</span>
+            <span><b>${esc(x.subject)}</b> › ${esc(x.topic)}</span>
             <b>${x.status==='grey'?'Need data':x.accuracy+'%'}</b>
-          </div>`).join('') : '<p class="mut">Take a quiz to see your heatmap.</p>'}
-        ${mastery.length > 8 ? `<p class="mut" style="cursor:pointer" onclick="studyPage()">+${mastery.length-8} more topics →</p>` : ''}
+          </div>`).join('') : '<p class="mut">Take an AI quiz or competition to unlock your adaptive topic radar.</p>'}
+        ${mastery.length > 8 ? `<p class="mut" style="cursor:pointer;font-weight:600;margin-top:12px" onclick="studyPage()">View all ${mastery.length} topics in Study Hub →</p>` : ''}
       </div>
     </div>
 
+    <!-- 6. ANALYTICS & RECENT QUIZZES -->
     <div class="grid">
       <div class="card">
-        <h2>📈 Analytics</h2>
+        <h2>📈 Performance Analytics</h2>
         <div class="grid" style="grid-template-columns:1fr 1fr">
-          <div><div class="mut" style="margin-bottom:8px">Knowledge radar</div>${radar(an.subjects)}</div>
-          <div><div class="mut" style="margin-bottom:8px">Speed vs Accuracy</div>${quad(an.subjects)}</div>
+          <div><div class="mut" style="font-weight:600;margin-bottom:8px">Knowledge Radar</div>${radar(an.subjects)}</div>
+          <div><div class="mut" style="font-weight:600;margin-bottom:8px">Speed vs Accuracy</div>${quad(an.subjects)}</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>📜 Recent Quizzes</h2>
-        ${hist.length ? hist.map(x=>`
+        <h2>📜 Recent Practice Quizzes</h2>
+        ${hist.length ? hist.slice(0,5).map(x=>`
           <div class="tile grey">
-            <div><div>${esc(x.title)}</div><div class="mut">${x.subject} · ${x.date}</div></div>
-            <b>${x.score}/${x.total}</b>
-          </div>`).join('') : '<p class="mut">No quizzes yet. Generate your first one!</p>'}
+            <div><div style="font-weight:700">${esc(x.title)}</div><div class="mut">${x.subject} · ${x.date}</div></div>
+            <b style="font-size:16px;color:var(--electric)">${x.score}/${x.total}</b>
+          </div>`).join('') : '<p class="mut">No quizzes completed yet. Generate your first one above!</p>'}
       </div>
     </div>
 
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <!-- 7. GLOBAL STUDENT NETWORK CALLOUT -->
+    <div class="card" style="border-top: 3px solid var(--social-pink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
       <div>
-        <h2 style="margin:0 0 4px">🤝 Global Student Network</h2>
-        <div class="mut">Connect with classmates and international peers, exchange insights, and chat directly.</div>
+        <div class="module-badge badge-social">🤝 Global Peer Learning</div>
+        <h2 style="margin:0 0 4px">International Student Network</h2>
+        <div class="mut" style="max-width:540px">Connect with study twins, challenge peers across 50+ countries, and discuss complex academic topics via 1-on-1 direct messaging.</div>
       </div>
-      <div style="display:flex;gap:8px">
-        <button class="ghost sm" onclick="comm('discover')">🔍 Discover Students</button>
-        <button class="sm" onclick="comm('chat')">💬 Chat &amp; Messages</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="ghost sm" onclick="comm('discover')" style="border-color:var(--social-pink);color:var(--social-pink)">🔍 Discover Students</button>
+        <button class="sm" onclick="comm('chat')" style="background:linear-gradient(135deg,var(--social-pink),#be185d)">💬 Open Direct Chat</button>
       </div>
     </div>
   `;
@@ -815,11 +1729,51 @@ async function loadBoard() {
   try {
     const d = await api(`leaderboard?subject=${encodeURIComponent(sub)}&grade=${encodeURIComponent(gr)}&country=${encodeURIComponent(co)}&period=${period}`);
     const el = document.getElementById('board-body'); if(!el) return;
-    if (d.me) el.innerHTML = `<div class="card-sm blue" style="margin-bottom:12px">📍 Your rank: <b>#${d.me.rank}</b> · Need <b>${d.me.need}</b> more points to reach the rank above you.</div>`;
-    else el.innerHTML = '';
-    el.innerHTML += `<table><thead><tr><th>#</th><th>Student</th><th>Country</th><th>Grade</th><th>Points</th></tr></thead><tbody>
-      ${d.rows.map(r=>`<tr ${r.me?'class="me"':''}><td><b>${rankIcon(r.rank)}</b></td><td>${esc(r.name)}</td><td>${esc(r.country||'—')}</td><td>${esc(r.grade||'—')}</td><td><b>${r.points.toLocaleString()}</b></td></tr>`).join('')}
+    let html = '';
+    if (d.me) {
+      html += `<div class="card-sm blue" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+        <div>📍 Your Position: <b>#${d.me.rank}</b> on the Leaderboard</div>
+        <div>Need <b>${d.me.need}</b> more points to climb up 🚀</div>
+      </div>`;
+    }
+
+    // Top 3 Podium
+    if (d.rows && d.rows.length >= 3) {
+      const first = d.rows[0], second = d.rows[1], third = d.rows[2];
+      html += `
+        <div class="podium-wrap">
+          <div class="podium-card podium-2">
+            <div class="podium-medal">🥈</div>
+            <div class="podium-name">${esc(second.name)}</div>
+            <div class="mut">${esc(second.country || 'Global')} · Gr ${esc(second.grade || '—')}</div>
+            <div class="podium-pts">${second.points.toLocaleString()} pts</div>
+          </div>
+          <div class="podium-card podium-1">
+            <div class="podium-medal">👑 🥇</div>
+            <div class="podium-name" style="font-size:16px">${esc(first.name)}</div>
+            <div class="mut">${esc(first.country || 'Global')} · Gr ${esc(first.grade || '—')}</div>
+            <div class="podium-pts" style="font-size:15px;color:var(--streak-gold)">${first.points.toLocaleString()} pts</div>
+          </div>
+          <div class="podium-card podium-3">
+            <div class="podium-medal">🥉</div>
+            <div class="podium-name">${esc(third.name)}</div>
+            <div class="mut">${esc(third.country || 'Global')} · Gr ${esc(third.grade || '—')}</div>
+            <div class="podium-pts">${third.points.toLocaleString()} pts</div>
+          </div>
+        </div>
+      `;
+    }
+
+    html += `<table><thead><tr><th>#</th><th>Student</th><th>Country</th><th>Grade</th><th>Points</th></tr></thead><tbody>
+      ${d.rows.map(r=>`<tr ${r.me?'class="me"':''}>
+        <td><b>${rankIcon(r.rank)}</b></td>
+        <td><b>${esc(r.name)}</b></td>
+        <td>${esc(r.country||'—')}</td>
+        <td>${esc(r.grade||'—')}</td>
+        <td><b>${r.points.toLocaleString()}</b></td>
+      </tr>`).join('')}
     </tbody></table>`;
+    el.innerHTML = html;
   } catch(e) { const el = document.getElementById('board-body'); if(el) el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
