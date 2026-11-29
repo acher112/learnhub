@@ -2169,7 +2169,7 @@ function openChatWith(friendId, friendName) {
 }
 
 function sendConnectPrompt(toId, name, defaultReason = '') {
-  const defaultText = defaultReason ? `Need peer tutoring on ${defaultReason}` : 'Hey, saw you on LearnHub, let's study together!';
+  const defaultText = defaultReason ? `Need peer tutoring on ${defaultReason}` : "Hey, saw you on LearnHub, let's study together!";
   const reason = prompt(`Send a verified connection request to ${name}:\n(Shared context: Same Grade, Same Quiz, or Study Twin Match)`, defaultText);
   if (reason === null) return;
   api('connect', 'POST', {to_id: toId, reason}).then(res => {
