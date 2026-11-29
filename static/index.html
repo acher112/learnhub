@@ -1163,6 +1163,28 @@ function auth(mode = 'login') {
         <label>Parent / guardian email <span style="color:var(--r)">(required — you're under 16)</span></label>
         <input id="pm" type="email" placeholder="parent@email.com">
       </div>
+
+      <div class="row">
+        <div>
+          <label>Gender (Demographics)</label>
+          <select id="gen">
+            <option value="prefer_not_to_say">Prefer not to say</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="non_binary">Non-binary</option>
+          </select>
+        </div>
+        <div>
+          <label>City (Optional)</label>
+          <input id="city" placeholder="e.g. Lahore">
+        </div>
+      </div>
+      <div style="margin:4px 0 10px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx-sec)">
+          <input type="checkbox" id="gen_vis">
+          <span>Display gender publicly on profile &amp; leaderboards</span>
+        </label>
+      </div>
     ` : ''}
 
     <label>Email</label>
@@ -1226,7 +1248,7 @@ async function doAuth(reg) {
 
   try {
     const d = await api(reg ? 'register' : 'login', 'POST', reg
-      ? {name:val('n'),country:val('c'),grade:val('g'),dob:dobValue(),parent_email:val('pm'),email:val('e'),password:val('p')}
+      ? {name:val('n'),country:val('c'),grade:val('g'),dob:dobValue(),parent_email:val('pm'),email:val('e'),password:val('p'),gender:val('gen'),gender_visible:document.getElementById('gen_vis')?.checked,city:val('city')}
       : {email:val('e'),password:val('p')});
     T = d.token; localStorage.t = T; U = d.user; history.replaceState(null,'','/'); home();
   } catch(e) {
@@ -1249,8 +1271,12 @@ async function home() {
   try { U = await api('me'); } catch { auth('login'); return; }
   renderNav(); refreshUnread(); PAGE = 'home';
   app().innerHTML = `<div style="text-align:center;padding:50px 20px"><div style="font-size:36px">⏳</div><p class="mut" style="margin-top:12px">Loading your student dashboard...</p></div>`;
-  const [mastery, hist, an, spotl] = await Promise.all([
-    api('mastery'), api('history'), api('analytics'), api('spotlights').catch(()=>[])
+  const [mastery, hist, an, spotl, closest] = await Promise.all([
+    api('mastery').catch(()=>[]),
+    api('history').catch(()=>[]),
+    api('analytics').catch(()=>({subjects:[]})),
+    api('spotlights').catch(()=>[]),
+    api('leaderboard/closest_rank').catch(()=>null)
   ]);
   const weak = mastery.filter(x => x.status === 'red');
   const xpLvl = 1 + Math.floor(Math.sqrt((U.xp || 0) / 100));
@@ -1261,6 +1287,25 @@ async function home() {
   const planTag = U.plan === 'pro' ? '👑 Scholar Pro' : U.plan === 'sprint' ? '⚡ Exam Sprint' : '🌱 Free Learner';
 
   app().innerHTML = `
+    <!-- 0. CLOSEST RANK SPOTLIGHT -->
+    ${closest ? `
+    <div class="card spotlight-banner" style="background:linear-gradient(135deg,rgba(79,70,229,0.08),rgba(236,72,153,0.08));border:1.5px solid var(--electric-border);margin-bottom:16px;padding:16px 20px;border-radius:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="font-size:36px;line-height:1">🎯</div>
+          <div>
+            <div class="module-badge badge-rewards" style="margin-bottom:4px">Closest Rank Spotlight</div>
+            <div style="font-size:16px;font-weight:800;color:var(--tx);margin:2px 0">${esc(closest.spotlight_text)}</div>
+            <div class="mut" style="font-size:12px">Division: <b>${esc(closest.slice_title)}</b> · Current Standing: <b>#${closest.current_rank}</b></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onclick="board()" style="background:linear-gradient(135deg,var(--electric),#7c3aed);font-size:13px;padding:8px 16px;font-weight:700">📊 View Leaderboard →</button>
+          <button onclick="official()" style="background:linear-gradient(135deg,var(--comp-coral),#ef4444);font-size:13px;padding:8px 16px;font-weight:700">🏆 Enter Tournament</button>
+        </div>
+      </div>
+    </div>` : ''}
+
     <!-- 1. PERSONALIZED HERO BANNER -->
     <div class="hero-banner">
       <div>
@@ -1273,6 +1318,7 @@ async function home() {
         </p>
       </div>
       <div class="hero-actions">
+        <button onclick="startWarmup()" style="background:linear-gradient(135deg,var(--streak-gold),#ea580c);font-weight:700">🔥 Daily 10-Q Warmup (+25 XP)</button>
         <button onclick="studyPage()" style="background:linear-gradient(135deg,var(--ai-violet),#7c3aed)">✨ Start AI Quiz</button>
         <button onclick="official()" style="background:linear-gradient(135deg,var(--comp-coral),#ef4444)">🏆 Tournaments</button>
       </div>
@@ -1349,7 +1395,12 @@ async function home() {
         <div class="err" id="err"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button id="gb" onclick="genQuiz()" style="flex:1">Generate Quiz →</button>
-          ${weak.length ? `<button onclick="redeem()" style="flex:1;background:linear-gradient(135deg,var(--r),var(--comp-coral))">⚡ Fix: ${esc(weak[0].topic)}</button>` : ''}
+          ${weak.length ? `
+            <button onclick="redeemTopic('${esc(weak[0].subject)}', '${esc(weak[0].topic)}')" style="flex:1;background:linear-gradient(135deg,var(--r),var(--comp-coral));font-weight:700">⚡ 3x Redemption: ${esc(weak[0].topic)}</button>
+            <button onclick="openDuelModal('${esc(weak[0].subject)}', '${esc(weak[0].topic)}')" style="flex:1;background:linear-gradient(135deg,#7c3aed,var(--social-pink));font-weight:700">⚔️ Topic Duel</button>
+          ` : `
+            <button onclick="openDuelModal('Science', 'General Concepts')" style="flex:1;background:linear-gradient(135deg,#7c3aed,var(--social-pink));font-weight:700">⚔️ Challenge Classmate</button>
+          `}
         </div>
         <div class="err" id="err2"></div>
       </div>
@@ -1365,9 +1416,18 @@ async function home() {
           </div>
         </div>
         ${mastery.length ? mastery.slice(0,8).map(x=>`
-          <div class="tile ${x.status}">
-            <span><b>${esc(x.subject)}</b> › ${esc(x.topic)}</span>
-            <b>${x.status==='grey'?'Need data':x.accuracy+'%'}</b>
+          <div class="tile ${x.status}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:8px;border-radius:10px">
+            <div>
+              <div><b>${esc(x.subject)}</b> › ${esc(x.topic)}</div>
+              <div class="mut" style="font-size:11px">${x.attempts} answers · ${x.status==='green'?'🟢 Mastered':x.status==='yellow'?'🟡 Shaky':x.status==='red'?'🔴 Weakness':'⚪ Unassessed'}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <b style="font-size:14px">${x.status==='grey'?'Need data':x.accuracy+'%'}</b>
+              ${x.status==='red'||x.status==='yellow'?`
+                <button class="sm ghost" onclick="redeemTopic('${esc(x.subject)}', '${esc(x.topic)}')" style="padding:4px 8px;font-size:11px" title="Redemption Micro-Quiz">⚡ 3x</button>
+                <button class="sm ghost" onclick="openDuelModal('${esc(x.subject)}', '${esc(x.topic)}')" style="padding:4px 8px;font-size:11px" title="Topic Duel">⚔️</button>
+              `:''}
+            </div>
           </div>`).join('') : '<p class="mut">Take an AI quiz or competition to unlock your adaptive topic radar.</p>'}
         ${mastery.length > 8 ? `<p class="mut" style="cursor:pointer;font-weight:600;margin-top:12px" onclick="studyPage()">View all ${mastery.length} topics in Study Hub →</p>` : ''}
       </div>
@@ -1598,7 +1658,7 @@ function showResult(x) {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
         <button onclick="home()" class="ghost" style="flex:1">🏠 Dashboard</button>
-        <button onclick="shareResult(${x.score},${x.total})" class="ghost" style="flex:1">🔗 Challenge friends</button>
+        <button onclick="openInstantBattleModal()" style="flex:1.5;background:linear-gradient(135deg,var(--comp-coral),#ef4444);font-weight:700">⚔️ Challenge Classmates (Battle Link) →</button>
       </div>
       ${x.review.map(v=>`
         <div class="rev">
@@ -1702,32 +1762,80 @@ async function board() {
   if (!U) return auth();
   PAGE = 'board';
   app().innerHTML = `
-    <h2>📊 Leaderboards</h2>
+    <h2>📊 Competitive Leaderboards &amp; Demographic Divisions</h2>
+    <div id="board-spotlight-top"></div>
     <div class="card">
-      <div class="row3" style="margin-bottom:12px">
-        <div><label>Subject</label><input id="lsub" placeholder="All subjects" oninput="loadBoard()"></div>
-        <div><label>Grade</label><input id="lgr" placeholder="All grades" oninput="loadBoard()"></div>
-        <div><label>Country</label><input id="lco" placeholder="All countries" oninput="loadBoard()"></div>
+      <div class="row" style="margin-bottom:12px">
+        <div><label>Subject</label><input id="lsub" placeholder="All subjects (e.g. Biology, Math)" oninput="loadBoard()"></div>
+        <div><label>Topic</label><input id="ltop" placeholder="All topics (e.g. Isomers)" oninput="loadBoard()"></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="row" style="margin-bottom:12px">
+        <div><label>Grade / Class</label><input id="lgr" placeholder="All grades (e.g. 9, 10, 11)" oninput="loadBoard()"></div>
+        <div><label>Country</label><input id="lco" placeholder="All countries (e.g. Pakistan, Malaysia, UK)" oninput="loadBoard()"></div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div>
+          <label>Gender Division</label>
+          <select id="lgender" onchange="loadBoard()">
+            <option value="">All Divisions</option>
+            <option value="female">Girls Division 👩‍🎓</option>
+            <option value="male">Boys Division 👨‍🎓</option>
+          </select>
+        </div>
+        <div>
+          <label>Age Bracket</label>
+          <select id="lage" onchange="loadBoard()">
+            <option value="">All Age Brackets</option>
+            <option value="13-15">13–15 Junior</option>
+            <option value="16-18">16–18 High School</option>
+            <option value="18+">18+ Senior / College</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
         <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="all" checked onchange="loadBoard()"> All time</label>
-        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="month" onchange="loadBoard()"> Month</label>
-        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="week" onchange="loadBoard()"> Week</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="month" onchange="loadBoard()"> This Month</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="radio" name="lp" value="week" onchange="loadBoard()"> This Week</label>
       </div>
-      <div id="board-body"><p class="mut">Loading…</p></div>
+      <div id="board-body"><p class="mut">Loading rankings…</p></div>
     </div>
     <div class="grid">
       <div class="card" id="country-board"><p class="mut">Loading country board…</p></div>
     </div>
   `;
+  loadClosestSpotlightForBoard();
   loadBoard(); loadCountryBoard();
 }
 
+async function loadClosestSpotlightForBoard() {
+  try {
+    const s = await api('leaderboard/closest_rank');
+    const el = document.getElementById('board-spotlight-top');
+    if (el && s) {
+      el.innerHTML = `
+        <div class="card spotlight-banner" style="background:linear-gradient(135deg,rgba(79,70,229,0.08),rgba(236,72,153,0.08));border:1.5px solid var(--electric-border);margin-bottom:16px;padding:16px 20px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="font-size:32px">🎯</div>
+              <div>
+                <div class="module-badge badge-rewards" style="margin-bottom:4px">Your Closest Rank Spotlight</div>
+                <div style="font-size:16px;font-weight:800;color:var(--tx)">${esc(s.spotlight_text)}</div>
+                <div class="mut" style="font-size:12px">Division: <b>${esc(s.slice_title)}</b> · Current Rank: <b>#${s.current_rank}</b></div>
+              </div>
+            </div>
+            <button onclick="official()" style="background:linear-gradient(135deg,var(--electric),#7c3aed);font-size:13px;padding:8px 16px;font-weight:700">🏆 Enter Tournament &amp; Climb</button>
+          </div>
+        </div>`;
+    }
+  } catch {}
+}
+
 async function loadBoard() {
-  const sub = val('lsub'), gr = val('lgr'), co = val('lco');
+  const sub = val('lsub'), top = val('ltop'), gr = val('lgr'), co = val('lco');
+  const gen = val('lgender'), ageB = val('lage');
   const period = document.querySelector('input[name="lp"]:checked')?.value || 'all';
   try {
-    const d = await api(`leaderboard?subject=${encodeURIComponent(sub)}&grade=${encodeURIComponent(gr)}&country=${encodeURIComponent(co)}&period=${period}`);
+    const d = await api(`leaderboard?subject=${encodeURIComponent(sub)}&topic=${encodeURIComponent(top)}&grade=${encodeURIComponent(gr)}&country=${encodeURIComponent(co)}&gender=${encodeURIComponent(gen)}&age_bracket_filter=${encodeURIComponent(ageB)}&period=${period}`);
     const el = document.getElementById('board-body'); if(!el) return;
     let html = '';
     if (d.me) {
@@ -1764,13 +1872,14 @@ async function loadBoard() {
       `;
     }
 
-    html += `<table><thead><tr><th>#</th><th>Student</th><th>Country</th><th>Grade</th><th>Points</th></tr></thead><tbody>
+    html += `<table><thead><tr><th>#</th><th>Student</th><th>Country</th><th>Grade</th><th>Division</th><th>Official Points</th></tr></thead><tbody>
       ${d.rows.map(r=>`<tr ${r.me?'class="me"':''}>
         <td><b>${rankIcon(r.rank)}</b></td>
-        <td><b>${esc(r.name)}</b></td>
+        <td><b>${esc(r.name)}</b> ${r.badge ? `<span style="font-size:12px">${esc(r.badge)}</span>` : ''}</td>
         <td>${esc(r.country||'—')}</td>
         <td>${esc(r.grade||'—')}</td>
-        <td><b>${r.points.toLocaleString()}</b></td>
+        <td>${r.gender ? `<span class="tag tag-p" style="font-size:11px">${r.gender === 'female' ? '👩‍🎓 Girls Division' : r.gender === 'male' ? '👨‍🎓 Boys Division' : esc(r.gender)}</span>` : '<span class="mut" style="font-size:11px">Open</span>'}</td>
+        <td><b>${r.points.toLocaleString()} pts</b></td>
       </tr>`).join('')}
     </tbody></table>`;
     el.innerHTML = html;
@@ -2059,26 +2168,72 @@ function openChatWith(friendId, friendName) {
   comm('chat', friendId);
 }
 
-async function sendConnectPrompt(toId, name) {
-  const reason = prompt(`Send connection request to ${name}?\nAdd a personal note (optional):`, 'Let\'s connect and study together!') || 'Study partner connection';
-  if (reason !== null) {
-    await sendConnect(toId, reason);
-  }
+function sendConnectPrompt(toId, name, defaultReason = '') {
+  const defaultText = defaultReason ? `Need peer tutoring on ${defaultReason}` : 'Hey, saw you on LearnHub, let's study together!';
+  const reason = prompt(`Send a verified connection request to ${name}:\n(Shared context: Same Grade, Same Quiz, or Study Twin Match)`, defaultText);
+  if (reason === null) return;
+  api('connect', 'POST', {to_id: toId, reason}).then(res => {
+    alert(`Connection request sent to ${name}! Context verified: ${res.context || 'Study Partner'}`);
+    comm('discover');
+  }).catch(e => alert(e.message));
 }
 
 function renderTwins(d) {
-  if (d.error) return `<div class="card"><p class="err">${esc(d.error)}</p></div>`;
-  if (!d.length) return `<div class="card"><p class="mut">No Study Twin recommendations yet. Take more quizzes to build your profile!</p></div>`;
-  return `<div class="grid">${d.map(v=>`
-    <div class="card-sm">
-      <div class="user-row" style="border:0;padding:0 0 10px">
-        <div class="avatar">🎓</div>
-        <div><div style="font-weight:600">${esc(v.name)}</div>
-          <div class="mut">${esc(v.country)} · Grade ${esc(v.grade)}</div></div>
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <div class="module-badge badge-social">Cross-Border Study Twins</div>
+      <h2 style="margin:4px 0 12px">Find Peer Tutors &amp; Academic Twins</h2>
+      <p class="mut" style="font-size:13.5px;margin:0 0 14px">Match with high-ranking students globally across Country, Grade, Subject, and Weakness/Strength for real peer tutoring.</p>
+      <div class="row" style="margin-bottom:10px">
+        <div><label>Country</label><input id="twin-co" placeholder="e.g. Malaysia, Pakistan, UK" oninput="filterTwins()"></div>
+        <div><label>Grade / Class</label><input id="twin-gr" placeholder="e.g. 10, 11, 12" oninput="filterTwins()"></div>
       </div>
-      <div class="mut" style="font-size:13px;margin-bottom:10px">${esc(v.reason)}</div>
-      <button class="sm" onclick="sendConnectPrompt(${v.id},'${esc(v.name)}')">+ Connect</button>
+      <div class="row" style="margin-bottom:12px">
+        <div><label>Subject</label><input id="twin-sub" placeholder="e.g. Calculus, Organic Chemistry" oninput="filterTwins()"></div>
+        <div>
+          <label>Mastery Match</label>
+          <select id="twin-mode" onchange="filterTwins()">
+            <option value="tutor">Top Performers / Mastered (Tutors)</option>
+            <option value="peer">Peers on Same Level (Study Buddies)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="twins-list-container">
+      ${renderTwinsCards(d)}
+    </div>
+  `;
+}
+
+function renderTwinsCards(d) {
+  if (d.error) return `<div class="card"><p class="err">${esc(d.error)}</p></div>`;
+  if (!d.length) return `<div class="card"><p class="mut">No study twins found matching this criteria. Try clearing filters or taking more quizzes.</p></div>`;
+  return `<div class="grid">${d.map(v=>`
+    <div class="card-sm" style="display:flex;flex-direction:column;justify-content:space-between;border-top:3px solid var(--social-pink)">
+      <div>
+        <div class="user-row" style="border:0;padding:0 0 10px">
+          <div class="avatar">${v.frame ? frame_icon(v.frame) : '🎓'}</div>
+          <div>
+            <div style="font-weight:700;font-size:15px">${esc(v.name)} ${v.title ? `<span class="tag tag-b" style="font-size:10px">${esc(v.title)}</span>` : ''}</div>
+            <div class="mut">${esc(v.country || 'Global')} · Grade ${esc(v.grade || '—')}</div>
+          </div>
+        </div>
+        <div style="background:var(--social-pink-light);color:var(--social-pink);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px">
+          🌟 ${esc(v.reason)}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button class="sm" onclick="sendConnectPrompt(${v.id},'${esc(v.name)}','${esc(v.reason)}')" style="flex:1">+ Connect</button>
+        <button class="sm ghost" onclick="openDuelModal('${esc(v.mastery_topic||'Mathematics')}','${esc(v.mastery_topic||'Core')}',${v.id})" style="border-color:var(--social-pink);color:var(--social-pink);flex:1">⚔️ Duel</button>
+      </div>
     </div>`).join('')}</div>`;
+}
+
+async function filterTwins() {
+  const co = val('twin-co'), gr = val('twin-gr'), sub = val('twin-sub'), mode = val('twin-mode');
+  const d = await api(`twins?country=${encodeURIComponent(co)}&grade=${encodeURIComponent(gr)}&subject=${encodeURIComponent(sub)}&mode=${mode}`).catch(e=>({error:e.message}));
+  const el = document.getElementById('twins-list-container');
+  if (el) el.innerHTML = renderTwinsCards(d);
 }
 
 function renderConnections(d) {
@@ -2619,6 +2774,27 @@ async function profilePage() {
             <div class="mut">${U.xp} XP · 🔥 ${U.streak} day streak</div>
           </div>
         </div>
+        <div class="row">
+          <div>
+            <label>Gender</label>
+            <select id="pgender">
+              <option value="prefer_not_to_say" ${U.gender==='prefer_not_to_say'?'selected':''}>Prefer not to say</option>
+              <option value="female" ${U.gender==='female'?'selected':''}>Female</option>
+              <option value="male" ${U.gender==='male'?'selected':''}>Male</option>
+              <option value="non_binary" ${U.gender==='non_binary'?'selected':''}>Non-binary</option>
+            </select>
+          </div>
+          <div>
+            <label>City (Optional)</label>
+            <input id="pcity" value="${esc(U.city||'')}" placeholder="e.g. Lahore, Kuala Lumpur, London">
+          </div>
+        </div>
+        <div style="margin:6px 0 14px">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px">
+            <input type="checkbox" id="pgender_vis" ${U.gender_visible?'checked':''} style="margin-top:2px">
+            <span><b>Display my gender publicly on profile &amp; leaderboards</b><br><span class="mut" style="font-size:12px">When unchecked, your gender remains private to you and is used strictly to place you in demographic divisions (e.g. Girls Division in Pakistan).</span></span>
+          </label>
+        </div>
         <label>Bio (max 200 chars)</label>
         <textarea id="bio" rows="3" maxlength="200">${esc(U.bio||'')}</textarea>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
@@ -2639,6 +2815,8 @@ async function profilePage() {
         <div class="tile grey"><span>XP</span><b>${U.xp}</b></div>
         <div class="tile grey"><span>Streak</span><b>🔥 ${U.streak} days</b></div>
         <div class="tile grey"><span>Admin</span><b>${U.admin ? 'Yes' : 'No'}</b></div>
+        <div class="tile grey"><span>Age Bracket</span><b>${esc(U.age_bracket || 'All')} (Direct DMs isolated)</b></div>
+        <div class="tile grey"><span>Division</span><b>${U.gender === 'female' ? 'Girls Division' : U.gender === 'male' ? 'Boys Division' : 'Open'}</b></div>
       </div>
     </div>
   `;
@@ -2647,7 +2825,8 @@ async function profilePage() {
 
 async function saveProfile() {
   const bio = val('bio'), disc = document.getElementById('disc')?.checked;
-  try { U = await api('profile','POST',{bio,discoverable:disc}); alert('Profile updated!'); }
+  const gender = val('pgender'), gender_visible = document.getElementById('pgender_vis')?.checked, city = val('pcity');
+  try { U = await api('profile','POST',{bio,discoverable:disc,gender,gender_visible,city}); alert('Profile updated!'); profilePage(); }
   catch(e) { document.getElementById('perr').textContent = e.message; }
 }
 
@@ -2700,15 +2879,17 @@ async function adminPage() {
     <h2>⚙️ Admin Command Center</h2>
     <div class="tabs">
       <div class="tab active" onclick="adminTab(this,'overview')">📊 Overview</div>
-      <div class="tab" onclick="adminTab(this,'users')">👥 Users</div>
-      <div class="tab" onclick="adminTab(this,'quizzes')">📝 Quizzes</div>
-      <div class="tab" onclick="adminTab(this,'anticheat')">🚨 Anti-Cheat</div>
+      <div class="tab" onclick="adminTab(this,'cohorts')">👥 Cohorts</div>
       <div class="tab" onclick="adminTab(this,'gap')">📉 Content Gap</div>
+      <div class="tab" onclick="adminTab(this,'anticheat')">🚨 Anti-Cheat</div>
+      <div class="tab" onclick="adminTab(this,'users')">👤 Users</div>
+      <div class="tab" onclick="adminTab(this,'quizzes')">📝 Quizzes</div>
       <div class="tab" onclick="adminTab(this,'ai')">🤖 AI Cost</div>
       <div class="tab" onclick="adminTab(this,'spotlights')">🏆 Spotlights</div>
       <div class="tab" onclick="adminTab(this,'grants')">🎁 Grants</div>
       <div class="tab" onclick="adminTab(this,'reports')">⚠️ Reports</div>
     </div>
+    <div id="admin-cohorts" style="display:none"><p class="mut">Loading demographic cohort analytics…</p></div>
 
     <div id="admin-overview">${renderAdminOverview(stats, topU)}</div>
     <div id="admin-users" style="display:none">${renderAdminUsers()}</div>
@@ -2724,10 +2905,11 @@ async function adminPage() {
 
 function adminTab(el, id) {
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
-  ['overview','users','quizzes','anticheat','gap','ai','spotlights','grants','reports'].forEach(t=>{
+  ['overview','cohorts','users','quizzes','anticheat','gap','ai','spotlights','grants','reports'].forEach(t=>{
     const d = document.getElementById('admin-'+t); if(d) d.style.display = t===id?'':'none';
   });
   if (id==='ai') loadAiCost();
+  if (id==='cohorts') loadCohortAnalytics();
   if (id==='reports') loadReports();
   if (id==='users') loadAdminUsers();
 }
@@ -2849,20 +3031,22 @@ async function createOfficial() {
 }
 
 function renderAnticheat(flags) {
-  if (!flags.length) return `<div class="card"><h2>🚨 Anti-Cheat Monitor</h2><div class="tile green">✓ No flagged attempts</div></div>`;
-  return `<div class="card"><h2>🚨 Anti-Cheat Monitor</h2>
-    <p class="mut">These attempts were automatically flagged for human review. Never auto-ban; use the appeal process.</p>
+  if (!flags.length) return `<div class="card"><div class="module-badge badge-comp">Leaderboard Integrity</div><h2>🚨 Anti-Cheat Monitor</h2><div class="tile green">✓ No flagged attempts. System integrity normal.</div></div>`;
+  return `<div class="card">
+    <div class="module-badge badge-comp">Leaderboard Integrity</div>
+    <h2>🚨 Anti-Cheat &amp; Speed Integrity Monitor</h2>
+    <p class="mut">Accounts with inhuman response speeds (&lt; 1.5s per question on complex items) or late submissions are quarantined here.</p>
     <table><thead><tr><th>User</th><th>Quiz</th><th>Flag</th><th>Score</th><th>Time</th><th>Points</th><th>Actions</th></tr></thead><tbody>
       ${flags.map(f=>`<tr>
-        <td><div>${esc(f.user)}</div><div class="mut">${esc(f.email)}</div></td>
+        <td><div><b>${esc(f.user)}</b></div><div class="mut">${esc(f.email)}</div></td>
         <td>${esc(f.quiz)}</td>
         <td><span class="tag ${f.flag==='too_fast'?'tag-r':'tag-y'}">${f.flag}</span></td>
         <td>${f.score}/${f.total}</td>
-        <td>${f.seconds}s</td>
+        <td><b>${f.seconds}s</b></td>
         <td>${f.points}</td>
         <td><div style="display:flex;gap:4px">
-          <button class="sm ghost" onclick="resolveFlag(${f.attempt_id},'clear')">Clear</button>
-          <button class="sm danger" onclick="resolveFlag(${f.attempt_id},'disqualify')">DQ</button>
+          <button class="sm" onclick="resolveFlag(${f.attempt_id},'clear')">✓ Clear</button>
+          <button class="sm" onclick="resolveFlag(${f.attempt_id},'disqualify')" style="background:var(--r);color:#fff">❌ Disqualify (0 Pts)</button>
         </div></td>
       </tr>`).join('')}
     </tbody></table>
@@ -2876,12 +3060,14 @@ async function resolveFlag(id, action) {
 }
 
 function renderContentGap(gap) {
-  if (!gap.length) return `<div class="card"><h2>📉 Content Gap Detector</h2><p class="mut">Not enough data yet.</p></div>`;
-  return `<div class="card"><h2>📉 Content Gap Detector</h2>
-    <p class="mut">Topics where students struggle most — create official quizzes here to improve coverage.</p>
-    <table><thead><tr><th>#</th><th>Subject</th><th>Topic</th><th>Attempts</th><th>Failure Rate</th><th>Wrong</th></tr></thead><tbody>
+  if (!gap.length) return `<div class="card"><div class="module-badge badge-ai">Content Strategy Intelligence</div><h2>📉 Content Gap Detector</h2><p class="mut">No content gap data yet. Take quizzes to identify topic failures.</p></div>`;
+  return `<div class="card">
+    <div class="module-badge badge-ai">Content Strategy Intelligence</div>
+    <h2>📉 Content Gap Detector</h2>
+    <p class="mut">Topics where students struggle most — click <b>1-Click Build</b> to generate an official tournament quiz instantly from this gap.</p>
+    <table><thead><tr><th>#</th><th>Subject</th><th>Topic</th><th>Attempts</th><th>Failure Rate</th><th>Wrong</th><th>Action</th></tr></thead><tbody>
       ${gap.map((r,i)=>`<tr>
-        <td>${i+1}</td><td>${esc(r.subject)}</td><td>${esc(r.topic)}</td><td>${r.attempts}</td>
+        <td>${i+1}</td><td><b>${esc(r.subject)}</b></td><td>${esc(r.topic)}</td><td>${r.attempts}</td>
         <td><div style="display:flex;align-items:center;gap:8px">
           <div style="background:var(--line);border-radius:4px;height:6px;width:80px;overflow:hidden">
             <div style="background:var(--r);height:100%;width:${r.failure_rate}%"></div>
@@ -2889,9 +3075,64 @@ function renderContentGap(gap) {
           <b style="color:var(--r)">${r.failure_rate}%</b>
         </div></td>
         <td>${r.wrong}</td>
+        <td><button class="sm" onclick="createOfficialFromGap('${esc(r.subject)}','${esc(r.topic)}')" style="font-weight:700">⚡ Build Official Quiz</button></td>
       </tr>`).join('')}
     </tbody></table>
   </div>`;
+}
+
+async function createOfficialFromGap(subject, topic) {
+  const ok = confirm(`Generate an official tournament quiz for ${subject}: ${topic}?`);
+  if (!ok) return;
+  const res = await api('admin/official/from_gap', 'POST', {subject, topic, grade: '10', minutes: 15}).catch(e=>({error:e.message}));
+  if (res.error) return alert(res.error);
+  alert(`Official Quiz '${res.title}' created with ${res.questions} questions! Now live in Tournaments.`);
+  adminPage();
+}
+
+async function loadCohortAnalytics() {
+  const el = document.getElementById('admin-cohorts'); if(!el) return;
+  el.innerHTML = '<p class="mut">Calculating cohort metrics…</p>';
+  const c = await api('admin/cohort_analytics').catch(e=>({error:e.message}));
+  if (c.error) { el.innerHTML = `<p class="err">${esc(c.error)}</p>`; return; }
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="module-badge badge-rewards">Growth &amp; Engagement Intelligence</div>
+      <h2>👥 Demographic Cohort Analytics</h2>
+      <p class="mut">Track student participation and accuracy across Country, Grade, Age Bracket, and Gender divisions.</p>
+      
+      <div class="grid" style="margin-top:16px">
+        <div>
+          <h3>🌍 Countries</h3>
+          <table><thead><tr><th>Country</th><th>Students</th><th>Quizzes</th><th>Avg Score</th></tr></thead><tbody>
+            ${c.countries.map(x=>`<tr><td><b>${esc(x.segment)}</b></td><td>${x.users}</td><td>${x.quizzes}</td><td><b>${x.accuracy}%</b></td></tr>`).join('')}
+          </tbody></table>
+        </div>
+        <div>
+          <h3>🎓 Grade Levels</h3>
+          <table><thead><tr><th>Grade</th><th>Students</th><th>Quizzes</th><th>Avg Score</th></tr></thead><tbody>
+            ${c.grades.map(x=>`<tr><td><b>Grade ${esc(x.segment)}</b></td><td>${x.users}</td><td>${x.quizzes}</td><td><b>${x.accuracy}%</b></td></tr>`).join('')}
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:16px">
+        <div>
+          <h3>🎂 Age Brackets</h3>
+          <table><thead><tr><th>Bracket</th><th>Students</th><th>Quizzes</th><th>Avg Score</th></tr></thead><tbody>
+            ${c.age_brackets.map(x=>`<tr><td><b>${esc(x.segment)}</b></td><td>${x.users}</td><td>${x.quizzes}</td><td><b>${x.accuracy}%</b></td></tr>`).join('')}
+          </tbody></table>
+        </div>
+        <div>
+          <h3>⚖️ Gender Divisions</h3>
+          <table><thead><tr><th>Division</th><th>Students</th><th>Quizzes</th><th>Avg Score</th></tr></thead><tbody>
+            ${c.genders.map(x=>`<tr><td><b>${x.segment === 'female' ? 'Girls Division' : x.segment === 'male' ? 'Boys Division' : esc(x.segment)}</b></td><td>${x.users}</td><td>${x.quizzes}</td><td><b>${x.accuracy}%</b></td></tr>`).join('')}
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 async function loadAiCost() {
@@ -3002,20 +3243,140 @@ function radar(d) {
 }
 
 function quad(d) {
-  if (!d || !d.length) return '<p class="mut">No data yet.</p>';
-  if (d[0].speed == null) return `<p class="mut">🔒 Speed vs Accuracy is a Scholar Pro feature. <a href="#" style="color:var(--b)" onclick="plansPage();return false">See plans →</a></p>`;
-  const X=v=>20+Math.max(0,Math.min(100,(2-v)*50))*2.2, Y=a=>230-a*2.1;
-  return `<svg viewBox="0 0 260 262" width="100%">
-    <rect x="20" y="20" width="220" height="210" fill="none" stroke="var(--line)"/>
-    <line x1="130" y1="20" x2="130" y2="230" stroke="var(--line)" stroke-dasharray="4"/>
-    <line x1="20" y1="${Y(70)}" x2="240" y2="${Y(70)}" stroke="var(--line)" stroke-dasharray="4"/>
-    <text x="24" y="32" fill="var(--mut)" font-size="8">Careful &amp; accurate</text>
-    <text x="236" y="32" fill="var(--b)" font-size="8" text-anchor="end">Fast &amp; accurate</text>
-    <text x="24" y="226" fill="var(--mut)" font-size="8">Slow &amp; weak</text>
-    ${d.map(x=>`<circle cx="${X(x.speed)}" cy="${Y(x.accuracy)}" r="6" fill="var(--a)" opacity="0.8">
-      <title>${esc(x.subject)}: ${x.accuracy}% acc, ${x.speed}x speed</title></circle>
-      <text x="${X(x.speed)}" y="${Y(x.accuracy)-10}" fill="var(--mut)" font-size="8" text-anchor="middle">${esc(x.subject.slice(0,6))}</text>`).join('')}
-  </svg>`;
+  if (!d || !d.length) return '<div style="padding:20px;text-align:center"><p class="mut">Take a few quizzes to calibrate your Speed vs. Accuracy diagnostic.</p></div>';
+  const X = v => 30 + Math.max(0, Math.min(100, ((v || 1.0) / 2.0) * 100)) * 2.1;
+  const Y = a => 220 - (a / 100) * 190;
+  
+  const masters = d.filter(x => x.accuracy >= 75 && (x.speed || 1.0) >= 0.85);
+  const careful = d.filter(x => x.accuracy >= 75 && (x.speed || 1.0) < 0.85);
+  const rushing = d.filter(x => x.accuracy < 75 && (x.speed || 1.0) >= 0.85);
+  const shaky = d.filter(x => x.accuracy < 75 && (x.speed || 1.0) < 0.85);
+
+  return `
+    <div style="background:var(--card);border-radius:12px;padding:8px">
+      <svg viewBox="0 0 280 250" width="100%" style="font-family:inherit">
+        <rect x="30" y="20" width="105" height="100" fill="rgba(79, 70, 229, 0.05)" rx="4"/>
+        <rect x="135" y="20" width="115" height="100" fill="rgba(16, 185, 129, 0.08)" rx="4"/>
+        <rect x="30" y="120" width="105" height="100" fill="rgba(245, 158, 11, 0.05)" rx="4"/>
+        <rect x="135" y="120" width="115" height="100" fill="rgba(239, 68, 68, 0.06)" rx="4"/>
+
+        <line x1="30" y1="220" x2="250" y2="220" stroke="var(--line)" stroke-width="1.5"/>
+        <line x1="30" y1="20" x2="30" y2="220" stroke="var(--line)" stroke-width="1.5"/>
+        <line x1="30" y1="${Y(75)}" x2="250" y2="${Y(75)}" stroke="var(--line)" stroke-dasharray="3" stroke-width="1"/>
+        <line x1="135" y1="20" x2="135" y2="220" stroke="var(--line)" stroke-dasharray="3" stroke-width="1"/>
+
+        <text x="35" y="34" fill="var(--electric)" font-size="8" font-weight="700">Methodical (Slow &amp; Accurate)</text>
+        <text x="245" y="34" fill="var(--mastery-green)" font-size="8" font-weight="700" text-anchor="end">Exam Ready (Fast &amp; Accurate)</text>
+        <text x="35" y="214" fill="var(--mut)" font-size="8" font-weight="600">Needs Review (Slow &amp; Shaky)</text>
+        <text x="245" y="214" fill="var(--comp-coral)" font-size="8" font-weight="700" text-anchor="end">Careless / Rushing (Fast &amp; Low Acc)</text>
+
+        <text x="140" y="240" fill="var(--mut)" font-size="8" text-anchor="middle">Speed Index →</text>
+        <text x="12" y="125" fill="var(--mut)" font-size="8" transform="rotate(-90 12,125)" text-anchor="middle">Accuracy % →</text>
+
+        ${d.map(x => {
+          const cx = Math.max(38, Math.min(240, X(x.speed || 1.0)));
+          const cy = Math.max(28, Math.min(210, Y(x.accuracy)));
+          const col = (x.accuracy >= 75 && (x.speed||1.0)>=0.85) ? 'var(--mastery-green)' : (x.accuracy >= 75 ? 'var(--electric)' : ((x.speed||1.0)>=0.85 ? 'var(--comp-coral)' : 'var(--r)'));
+          return `
+            <circle cx="${cx}" cy="${cy}" r="6" fill="${col}" stroke="#fff" stroke-width="1.5">
+              <title>${esc(x.subject)}: ${x.accuracy}% Accuracy · ${(x.speed||1.0)}x Speed</title>
+            </circle>
+            <text x="${cx}" y="${cy - 9}" fill="var(--tx)" font-size="8" font-weight="600" text-anchor="middle">${esc(x.subject.slice(0, 8))}</text>
+          `;
+        }).join('')}
+      </svg>
+      <div style="font-size:12px;margin-top:8px;padding:8px 10px;background:var(--opt-bg);border-radius:8px">
+        ${rushing.length ? `<div style="color:var(--comp-coral);margin-bottom:4px">⚠️ <b>Careless Mistakes:</b> Answering <b>${rushing.map(r=>esc(r.subject)).join(', ')}</b> too fast! Slow down and review options.</div>` : ''}
+        ${careful.length ? `<div style="color:var(--electric);margin-bottom:4px">⏱️ <b>Speed Drill Recommended:</b> You know <b>${careful.map(c=>esc(c.subject)).join(', ')}</b> well, but do timed drills for exam pace.</div>` : ''}
+        ${masters.length ? `<div style="color:var(--mastery-green)">🎯 <b>Exam Ready:</b> Excellent speed &amp; accuracy in <b>${masters.map(m=>esc(m.subject)).join(', ')}</b>!</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+
+// ═══════════════════════════════ MODALS & VIRAL LOOPS ═════════════════════════
+async function openInstantBattleModal() {
+  if (!Q) return challengesPage();
+  const res = await api('challenge/create', 'POST', {quiz_id: Q.id, days: 7, max_uses: 25}).catch(e=>({error:e.message}));
+  if (res.error) return alert(res.error);
+  const fullUrl = window.location.origin + res.url;
+  const msg = `I just took this quiz on LearnHub! Can you beat my score? Challenge me here: ${fullUrl}`;
+
+  const modalHtml = `
+    <div id="battle-modal-overlay" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px">
+      <div class="card" style="max-width:520px;width:100%;box-shadow:var(--card-shadow-hover);border-top:4px solid var(--comp-coral)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-size:22px;font-weight:800;color:var(--tx)">⚔️ Challenge Your Classmates!</div>
+          <button onclick="document.getElementById('battle-modal-overlay').remove()" style="background:transparent;color:var(--mut);border:0;font-size:20px;cursor:pointer">✕</button>
+        </div>
+        <p class="mut" style="font-size:13.5px;margin-bottom:16px">Friends click this link, play the exact quiz in their browser <b>without signing up first</b>, and see their score compared to you!</p>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input type="text" id="battle-link-val" value="${fullUrl}" readonly style="flex:1;background:var(--opt-bg);font-size:13px">
+          <button onclick="navigator.clipboard.writeText('${fullUrl}');this.textContent='Copied! ✓';setTimeout(()=>this.textContent='Copy',2000)" style="font-weight:700">Copy</button>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onclick="window.open('https://api.whatsapp.com/send?text='+encodeURIComponent('${msg}'),'_blank')" style="flex:1;background:#25D366;color:#fff;font-weight:700">📲 Share to WhatsApp</button>
+          <button onclick="document.getElementById('battle-modal-overlay').remove()" class="ghost" style="flex:1">Done</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+async function openDuelModal(subject, topic, targetUserId = null) {
+  const defSub = subject || 'Organic Chemistry';
+  const defTop = topic || 'Isomers';
+  const sub = prompt('Enter subject for this Topic Duel:', defSub);
+  if (!sub) return;
+  const top = prompt('Enter sub-topic for this Duel (e.g. Isomers, Limits):', defTop);
+  if (!top) return;
+
+  const btn = event?.target;
+  if (btn) btn.textContent = 'Creating Duel…';
+  const res = await api('duel/create', 'POST', {subject: sub, topic: top, target_user_id: targetUserId}).catch(e=>({error:e.message}));
+  if (btn) btn.textContent = '⚔️ Topic Duel';
+  if (res.error) return alert(res.error);
+
+  const fullUrl = window.location.origin + res.url;
+  const modalHtml = `
+    <div id="duel-modal-overlay" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px">
+      <div class="card" style="max-width:520px;width:100%;box-shadow:var(--card-shadow-hover);border-top:4px solid var(--social-pink)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-size:22px;font-weight:800;color:var(--tx)">⚔️ Weakness Duel Created!</div>
+          <button onclick="document.getElementById('duel-modal-overlay').remove()" style="background:transparent;color:var(--mut);border:0;font-size:20px;cursor:pointer">✕</button>
+        </div>
+        <p class="mut" style="font-size:13.5px;margin-bottom:16px">Topic: <b>${esc(top)}</b> in <b>${esc(sub)}</b>.<br>Completing this duel awards <b>3x Recovery XP</b> and <b>+15 Mentor Karma</b>!</p>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input type="text" id="duel-link-val" value="${fullUrl}" readonly style="flex:1;background:var(--opt-bg);font-size:13px">
+          <button onclick="navigator.clipboard.writeText('${fullUrl}');this.textContent='Copied! ✓';setTimeout(()=>this.textContent='Copy',2000)" style="font-weight:700">Copy</button>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onclick="document.getElementById('duel-modal-overlay').remove();playQuizById(${res.quiz_id})" style="flex:1;background:linear-gradient(135deg,var(--electric),#7c3aed);font-weight:700">Play My Turn Now →</button>
+          <button onclick="window.open('https://api.whatsapp.com/send?text='+encodeURIComponent('I challenged you to a Topic Duel on ${esc(top)}! Play here: ${fullUrl}'),'_blank')" style="flex:1;background:#25D366;color:#fff;font-weight:700">WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+async function redeemTopic(subject, topic) {
+  app().innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:40px">⚡</div><p style="margin-top:12px;font-weight:700">Generating Redemption Micro-Quiz for ${esc(topic)}…</p><p class="mut">Varied formats: MCQs, Match, Fill-in-the-blank, Sequence, True/False</p></div>`;
+  const qz = await api('redemption', 'POST', {subject, topic}).catch(e=>{ alert(e.message); home(); });
+  if (qz && qz.questions) { Q = qz; ANS = []; CUR = 0; SECS = 0; startQuiz(); }
+}
+
+async function startWarmup() {
+  app().innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:40px">🔥</div><p style="margin-top:12px;font-weight:700">Generating 10-Question Daily Brain Warmup…</p><p class="mut">+25 Consistency XP &amp; Streak Multiplier on Completion</p></div>`;
+  const qz = await api('warmup').catch(e=>{ alert(e.message); home(); });
+  if (qz && qz.questions) { Q = qz; ANS = []; CUR = 0; SECS = 0; startQuiz(); }
+}
+
+async function playQuizById(qid) {
+  const qz = await api(`quiz/${qid}`).catch(e=>{ alert(e.message); home(); });
+  if (qz && qz.questions) { Q = qz; ANS = []; CUR = 0; SECS = 0; startQuiz(); }
 }
 
 // ═══════════════════════════════ THEME HELPER ═════════════════════════════════
