@@ -160,6 +160,14 @@ class SquadMember(Base):
     __tablename__ = "squad_members"
     id = Column(Integer, primary_key=True); squad_id = Column(Integer, index=True); user_id = Column(Integer, index=True); status = Column(String, default="invited")
     __table_args__ = (UniqueConstraint("squad_id", "user_id"),)
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    id = Column(Integer, primary_key=True)
+    email = Column(String, index=True)
+    code = Column(String)
+    expires = Column(DateTime)
+    used = Column(Boolean, default=False)
+    created = Column(DateTime, default=datetime.utcnow)
 def add_col(t, c, typ):
     try:
         from sqlalchemy import text
@@ -186,6 +194,10 @@ def init_db():
         # Fast path check: if users table already exists, verify schema in 1 quick query
         with engine.connect() as conn:
             conn.execute(text("SELECT id, gender, city, discoverable FROM users LIMIT 1"))
+            try:
+                conn.execute(text("SELECT 1 FROM password_resets LIMIT 1"))
+            except Exception:
+                PasswordReset.__table__.create(engine, checkfirst=True)
         _db_initialized = True
         return
     except Exception:
@@ -249,6 +261,8 @@ def me(authorization: str = Header(None), s: Session = Depends(db)) -> User:
 
 class Reg(BaseModel): email: str; password: str; name: str; dob: str = ""; country: str = ""; grade: str = ""; parent_email: str = ""; gender: str = "prefer_not_to_say"; gender_visible: bool = False; city: str = ""
 class Login(BaseModel): email: str; password: str
+class ForgotReq(BaseModel): email: str
+class ResetReq(BaseModel): email: str; code: str; new_password: str
 class Gen(BaseModel):
     subject: str; topic: str = ""; grade: str = ""; difficulty: str = "Medium"; count: int = 5; notes: str = ""; kind: str = "personal"
 class Sub(BaseModel): answers: list
@@ -281,15 +295,26 @@ def calc_age(dob):
 @app.post("/api/register")
 def register(b: Reg, s: Session = Depends(db)):
     em, pe = b.email.strip().lower(), b.parent_email.strip().lower()
-    if not EMAIL.match(em): raise HTTPException(400, "Enter a valid email")
+    clean_name = b.name.strip()
+    if not EMAIL.match(em): raise HTTPException(400, "Enter a valid email address")
     if len(b.password) < 8 or not re.search(r"\d", b.password) or not re.search(r"[A-Za-z]", b.password):
         raise HTTPException(400, "Password needs 8+ characters with letters and numbers")
-    if not 2 <= len(b.name.strip()) <= 40: raise HTTPException(400, "Name must be 2-40 characters")
+    if not 2 <= len(clean_name) <= 40: raise HTTPException(400, "Name must be 2-40 characters")
     age = calc_age(b.dob)
     if age < 13: raise HTTPException(400, "You must be at least 13 to join")
     if age < 16 and (not EMAIL.match(pe) or pe == em): raise HTTPException(400, "A parent/guardian email is required under 16")
-    if s.query(User).filter_by(email=em).first(): raise HTTPException(400, "Email already registered")
-    u = User(email=em, name=b.name.strip(), pw=pwd_hasher.hash(b.password), country=b.country.strip(), grade=b.grade.strip(), dob=b.dob,
+    
+    # 1. Check if name/username is already taken (case-insensitive)
+    existing_name = s.query(User).filter(func.lower(User.name) == clean_name.lower()).first()
+    if existing_name:
+        raise HTTPException(400, f"The name/username '{clean_name}' is already taken. Please choose another username.")
+
+    # 2. Check if email is already registered
+    existing_email = s.query(User).filter_by(email=em).first()
+    if existing_email:
+        raise HTTPException(400, "This email is already registered. Please log in or use Forgot Password.")
+
+    u = User(email=em, name=clean_name, pw=pwd_hasher.hash(b.password), country=b.country.strip(), grade=b.grade.strip(), dob=b.dob,
              parent_email=pe if age < 16 else "", parent_ok=age >= 16 or os.getenv("DEV_MODE") == "true", discoverable=True,
              gender=b.gender or "prefer_not_to_say", gender_visible=bool(b.gender_visible), city=b.city.strip())
     s.add(u); s.commit(); return session_for(s, u)
@@ -308,6 +333,34 @@ def logout(authorization: str = Header(None), s: Session = Depends(db)):
     t = s.get(Token, (authorization or "").replace("Bearer ", ""))
     if t: s.delete(t); s.commit()
     return {"ok": True}
+
+@app.post("/api/auth/forgot_password")
+def auth_forgot(b: ForgotReq, s: Session = Depends(db)):
+    em = b.email.strip().lower()
+    if not EMAIL.match(em): raise HTTPException(400, "Please enter a valid email address")
+    u = s.query(User).filter_by(email=em).first()
+    if not u: raise HTTPException(404, "No student account found with this email. Please create a free account.")
+    code = f"{secrets.randbelow(900000) + 100000}"
+    expires = datetime.utcnow() + timedelta(minutes=15)
+    pr = PasswordReset(email=em, code=code, expires=expires, used=False)
+    s.add(pr); s.commit()
+    return {"ok": True, "message": "Password reset code generated.", "code": code}
+
+@app.post("/api/auth/reset_password")
+def auth_reset(b: ResetReq, s: Session = Depends(db)):
+    em = b.email.strip().lower()
+    code = b.code.strip()
+    if len(b.new_password) < 8 or not re.search(r"\d", b.new_password) or not re.search(r"[A-Za-z]", b.new_password):
+        raise HTTPException(400, "New password needs 8+ characters with letters and numbers")
+    pr = s.query(PasswordReset).filter_by(email=em, code=code, used=False).order_by(PasswordReset.id.desc()).first()
+    if not pr or pr.expires < datetime.utcnow():
+        raise HTTPException(400, "Invalid or expired 6-digit reset code. Please request a new code.")
+    u = s.query(User).filter_by(email=em).first()
+    if not u: raise HTTPException(404, "Account not found")
+    u.pw = pwd_hasher.hash(b.new_password)
+    pr.used = True
+    s.commit()
+    return session_for(s, u)
 
 class Prof(BaseModel): dob: str = ""; parent_email: str = ""; bio: str = ""; discoverable: bool = True; gender: str = ""; gender_visible: Optional[bool] = None; city: str = ""
 @app.post("/api/profile")

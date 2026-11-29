@@ -1126,6 +1126,55 @@ async function refreshUnread() {
 function auth(mode = 'login') {
   U = null; renderNav();
   updateThemeBtn();
+
+  if (mode === 'forgot') {
+    app().innerHTML = `<div class="card" style="max-width:480px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
+      <div class="auth-brand-badge">
+        <div class="auth-brand-logo">⚡</div>
+        <div>
+          <div class="auth-brand-title">LearnHub</div>
+          <div class="auth-brand-parent">A product of <strong>Optimus Orien</strong></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-bottom:20px">
+        <h2 style="margin:0 0 6px;justify-content:center">🔑 Forgot Password</h2>
+        <p class="mut" style="margin:0;font-size:13.5px">Enter your registered email to get a 6-digit password reset code.</p>
+      </div>
+
+      <div id="forgot-step-1">
+        <label>Your Registered Email</label>
+        <input id="fe" type="email" placeholder="student@email.com" autocomplete="email">
+        <div class="err" id="ferr" style="margin:8px 0"></div>
+        <button style="width:100%;margin-top:6px" onclick="requestResetCode()" id="fbtn">
+          Send Reset Code →
+        </button>
+      </div>
+
+      <div id="forgot-step-2" style="display:none">
+        <div class="tag tag-g" id="fmsg" style="width:100%;padding:12px;margin-bottom:14px;border-radius:10px;text-align:center;font-size:13px;display:block;line-height:1.5"></div>
+        
+        <label>6-Digit Verification Code</label>
+        <input id="fcode" placeholder="Enter 6-digit code" maxlength="6" style="letter-spacing:4px;font-weight:700;font-size:18px;text-align:center">
+
+        <label>New Password <span class="mut">(8+ chars, letters &amp; numbers)</span></label>
+        <input id="fnewp" type="password" placeholder="Enter new password">
+
+        <label>Confirm New Password</label>
+        <input id="fnewp2" type="password" placeholder="Confirm new password">
+
+        <div class="err" id="ferr2" style="margin:8px 0"></div>
+        <button style="width:100%;margin-top:6px" onclick="submitPasswordReset()" id="fbtn2">
+          Reset Password &amp; Log In →
+        </button>
+      </div>
+
+      <p class="mut" style="text-align:center;cursor:pointer;margin-top:18px" onclick="auth('login')">
+        ← <span style="color:var(--b)">Back to Log In</span>
+      </p>
+    </div>`;
+    return;
+  }
+
   const reg = mode === 'register';
 
   // Build year options: current year - 5 down to current year - 80
@@ -1147,8 +1196,8 @@ function auth(mode = 'login') {
       <p class="mut" style="margin:0;font-size:13.5px">${reg ? 'Join students, scholars & learners from 50+ countries' : 'Log in to access your quizzes, twins & ranks'}</p>
     </div>
     ${reg ? `
-      <label>Full name</label>
-      <input id="n" placeholder="Your full name" autocomplete="name">
+      <label>Full name / Username</label>
+      <input id="n" placeholder="Your unique name or username" autocomplete="name">
 
       <div class="row">
         <div><label>Country</label><input id="c" placeholder="e.g. Pakistan" autocomplete="country-name"></div>
@@ -1206,8 +1255,14 @@ function auth(mode = 'login') {
     <label>Password${reg ? ' <span class="mut">(8+ chars, letters &amp; numbers)</span>' : ''}</label>
     <input id="p" type="password" autocomplete="${reg?'new-password':'current-password'}">
 
-    <div class="err" id="err"></div>
-    <button style="width:100%;margin-top:8px" onclick="doAuth(${reg})" id="authbtn">
+    ${!reg ? `
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 14px">
+        <a href="#" onclick="auth('forgot');return false" style="font-size:12.5px;color:var(--electric);font-weight:600;text-decoration:none">Forgot password?</a>
+      </div>
+    ` : ''}
+
+    <div class="err" id="err" style="margin-bottom:8px"></div>
+    <button style="width:100%;margin-top:6px" onclick="doAuth(${reg})" id="authbtn">
       ${reg ? '🎓 Create free account' : 'Log in →'}
     </button>
     <p class="mut" style="text-align:center;cursor:pointer;margin-top:16px" onclick="auth('${reg?'login':'register'}')">
@@ -1263,11 +1318,92 @@ async function doAuth(reg) {
     const d = await api(reg ? 'register' : 'login', 'POST', reg
       ? {name:val('n'),country:val('c'),grade:val('g'),dob:dobValue(),parent_email:val('pm'),email:val('e'),password:val('p'),gender:val('gen'),gender_visible:document.getElementById('gen_vis')?.checked,city:val('city')}
       : {email:val('e'),password:val('p')});
-    T = d.token; localStorage.t = T; U = d.user; history.replaceState(null,'','/'); home();
+    T = d.token; localStorage.t = T; U = d.user;
+    renderNav();
+    const pending = sessionStorage.pending_challenge;
+    if (pending) {
+      sessionStorage.removeItem('pending_challenge');
+      history.replaceState(null, '', '/challenge/' + pending);
+      guestChallenge(pending);
+      return;
+    }
+    history.replaceState(null,'','/'); home();
   } catch(e) {
     document.getElementById('err').textContent = e.message;
     btn.innerHTML = origText;
     btn.disabled = false;
+  }
+}
+
+async function requestResetCode() {
+  const email = val('fe').trim().toLowerCase();
+  const errEl = document.getElementById('ferr');
+  const btn = document.getElementById('fbtn');
+  if (!email || !email.includes('@')) {
+    if (errEl) errEl.textContent = 'Please enter a valid email address.';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Generating code...';
+  if (errEl) errEl.textContent = '';
+  try {
+    const d = await api('auth/forgot_password', 'POST', { email });
+    document.getElementById('forgot-step-1').style.display = 'none';
+    const s2 = document.getElementById('forgot-step-2');
+    s2.style.display = 'block';
+    window._resetEmail = email;
+    const msgEl = document.getElementById('fmsg');
+    if (msgEl) {
+      msgEl.innerHTML = `✅ Reset code: <b style="font-size:18px;color:var(--tx);letter-spacing:2px">${d.code}</b><br><span style="font-size:12px;color:var(--mut)">Valid for 15 minutes. Enter code and new password below.</span>`;
+    }
+    const codeInp = document.getElementById('fcode');
+    if (codeInp && d.code) codeInp.value = d.code;
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.innerHTML = 'Send Reset Code →';
+  }
+}
+
+async function submitPasswordReset() {
+  const email = window._resetEmail || val('fe').trim().toLowerCase();
+  const code = val('fcode').trim();
+  const p1 = val('fnewp');
+  const p2 = val('fnewp2');
+  const errEl = document.getElementById('ferr2');
+  const btn = document.getElementById('fbtn2');
+  if (!code || code.length < 4) {
+    if (errEl) errEl.textContent = 'Please enter the 6-digit verification code.';
+    return;
+  }
+  if (!p1 || p1.length < 8) {
+    if (errEl) errEl.textContent = 'Password must be at least 8 characters long with letters and numbers.';
+    return;
+  }
+  if (p1 !== p2) {
+    if (errEl) errEl.textContent = 'Passwords do not match.';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Updating password...';
+  if (errEl) errEl.textContent = '';
+  try {
+    const d = await api('auth/reset_password', 'POST', { email, code, new_password: p1 });
+    T = d.token; localStorage.t = T; U = d.user;
+    renderNav();
+    const pending = sessionStorage.pending_challenge;
+    if (pending) {
+      sessionStorage.removeItem('pending_challenge');
+      history.replaceState(null, '', '/challenge/' + pending);
+      guestChallenge(pending);
+      return;
+    }
+    history.replaceState(null, '', '/');
+    home();
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.innerHTML = 'Reset Password & Log In →';
   }
 }
 
@@ -2506,30 +2642,110 @@ async function loadMyChallenges() {
 }
 
 // ═══════════════════════════════ GUEST: CHALLENGE ════════════════════════════
-async function guestChallenge(code) {
-  document.getElementById('nav-links').innerHTML = `<button class="ghost sm" onclick="auth('register')">🎓 Join LearnHub</button>`;
-  let ch;
-  try { ch = await api(`challenge/${code}`); }
-  catch(e) { app().innerHTML = `<div class="card" style="max-width:500px;margin:40px auto;text-align:center"><h2>❌ Challenge expired</h2><p class="mut">${esc(e.message)}</p><button onclick="auth('register')">Join LearnHub</button></div>`; return; }
-
-  app().innerHTML = `<div class="card" style="max-width:600px;margin:20px auto">
-    <h2>⚡ Challenge: ${esc(ch.title)}</h2>
-    <p class="mut">${ch.questions.length} questions · ${ch.uses}/${ch.max_uses} attempts taken · Expires ${ch.expires}</p>
-    <label>Your name</label><input id="gname" placeholder="Enter your name to track results">
-    <button onclick="startGuestChallenge('${code}',${JSON.stringify(ch.questions).replace(/</g,'\\u003c')})" style="width:100%;margin-top:8px">Start challenge →</button>
-    <p class="mut" style="text-align:center;margin-top:12px"><a href="#" style="color:var(--b)" onclick="auth('register');return false">Create a free account to track your progress →</a></p>
-  </div>`;
+function loginForChallenge(code) {
+  sessionStorage.pending_challenge = code;
+  auth('login');
 }
 
-function startGuestChallenge(code, questions) {
+function registerForChallenge(code) {
+  sessionStorage.pending_challenge = code;
+  auth('register');
+}
+
+async function guestChallenge(code) {
+  renderNav();
+  let ch;
+  try { ch = await api(`challenge/${code}`); }
+  catch(e) {
+    app().innerHTML = `<div class="card" style="max-width:500px;margin:40px auto;text-align:center">
+      <h2>❌ Challenge expired or not found</h2>
+      <p class="mut">${esc(e.message)}</p>
+      <button onclick="home()">Go to Home</button>
+    </div>`;
+    return;
+  }
+
+  window._activeChallenge = ch;
+
+  if (T && !U) {
+    try { U = await api('me'); renderNav(); } catch {}
+  }
+
+  if (U) {
+    app().innerHTML = `<div class="card" style="max-width:600px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
+      <div class="module-badge badge-comp" style="margin-bottom:12px">⚔️ Challenge Arena</div>
+      <h2 style="margin:0 0 8px">⚡ Challenge: ${esc(ch.title)}</h2>
+      <p class="mut" style="margin:0 0 16px">${ch.questions.length} Questions · Subject: <b>${esc(ch.subject)}</b> · ${ch.uses}/${ch.max_uses} Attempts Taken · Expires ${esc(ch.expires)}</p>
+
+      <div style="background:var(--card-hover);padding:14px 18px;border-radius:12px;border:1px solid var(--electric-border);margin-bottom:20px">
+        <div class="mut" style="font-size:12px;margin-bottom:4px">Playing as:</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="font-size:24px">🎓</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--tx)">${esc(U.name)}</div>
+            <div class="mut" style="font-size:12px">Grade ${esc(U.grade || 'Student')} · ${esc(U.country || 'Global')} · 🔥 ${U.streak || 0}d streak</div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startActiveChallenge()" style="width:100%;font-size:16px;padding:14px;font-weight:800;background:linear-gradient(135deg,var(--electric),#7c3aed)">
+        ⚔️ Start Challenge Now →
+      </button>
+    </div>`;
+  } else {
+    app().innerHTML = `<div class="card" style="max-width:600px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
+      <div class="module-badge badge-ai" style="margin-bottom:12px">⚡ LearnHub Challenge</div>
+      <h2 style="margin:0 0 8px">⚡ Challenge: ${esc(ch.title)}</h2>
+      <p class="mut" style="margin:0 0 20px">${ch.questions.length} Questions · Subject: <b>${esc(ch.subject)}</b> · ${ch.uses}/${ch.max_uses} Attempts Taken · Expires ${esc(ch.expires)}</p>
+
+      <div style="background:linear-gradient(135deg,rgba(79,70,229,0.06),rgba(236,72,153,0.06));border:1.5px solid var(--electric-border);border-radius:16px;padding:24px 20px;text-align:center;margin-bottom:20px">
+        <div style="font-size:42px;margin-bottom:10px">🔐</div>
+        <h3 style="margin:0 0 8px;font-size:18px">Please Sign In to Start Challenge</h3>
+        <p class="mut" style="font-size:13.5px;max-width:440px;margin:0 auto 20px">
+          To record your score, rank against your friend, and earn XP on the global leaderboards, please log in or create your free account!
+        </p>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button onclick="loginForChallenge('${code}')" style="background:linear-gradient(135deg,var(--electric),#7c3aed);flex:1;min-width:140px;font-size:14.5px;font-weight:700;padding:12px 20px">
+            👋 Log In to Play
+          </button>
+          <button onclick="registerForChallenge('${code}')" style="background:linear-gradient(135deg,var(--comp-coral),#ef4444);flex:1;min-width:140px;font-size:14.5px;font-weight:700;padding:12px 20px">
+            🎓 Create Free Account
+          </button>
+        </div>
+      </div>
+
+      <div style="border-top:1px dashed var(--line);padding-top:16px;margin-top:16px">
+        <label class="mut" style="font-size:12px">Or play as temporary guest without saving score:</label>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <input id="gname" placeholder="Enter guest name" style="margin:0">
+          <button onclick="startGuestChallengeDirect('${code}')" class="ghost" style="white-space:nowrap;padding:8px 16px">Play as Guest →</button>
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+function startActiveChallenge() {
+  if (!window._activeChallenge) return;
+  const ch = window._activeChallenge;
+  const name = (U && U.name) ? U.name : 'Student';
+  launchChallengeQuiz(ch, name, true);
+}
+
+function startGuestChallengeDirect(code) {
+  if (!window._activeChallenge) return;
+  const ch = window._activeChallenge;
   const name = val('gname') || 'Guest';
-  Q = {id: code, title: 'Challenge', questions, off: false};
+  launchChallengeQuiz(ch, name, false);
+}
+
+function launchChallengeQuiz(ch, name, isAuth) {
+  Q = {id: ch.code, title: 'Challenge: ' + ch.title, questions: ch.questions, off: false};
   Qi = 0; Answers = []; SEQ = null;
-  // Override nextQ to submit to challenge endpoint
-  window._guestChallengeCode = code;
+  window._guestChallengeCode = ch.code;
   window._guestName = name;
   renderQuestion();
-  // Patch nextQ for guest
   window._origNextQ = nextQ;
   window.nextQ = async () => {
     const q = Q.questions[Qi]; let r;
@@ -2539,14 +2755,58 @@ function startGuestChallenge(code, questions) {
     Answers.push({r, s: Math.round((Date.now()-t0)/1000)});
     Qi++;
     if (Qi < Q.questions.length) { renderQuestion(); return; }
-    const x = await fetch(`/api/challenge/${code}/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:Answers,guest_name:name})}).then(r=>r.json());
-    showResult(x);
-    if (x.register_prompt) {
-      app().insertAdjacentHTML('beforeend',`<div class="card" style="max-width:600px;margin:0 auto;border-color:var(--b)44;text-align:center">
-        <h2>🎓 Save your result!</h2>
-        <p class="mut">Create a free account to track your performance, compete internationally and join the global student community.</p>
-        <button onclick="auth('register')" style="width:100%">Create free account →</button>
-      </div>`);
+
+    try {
+      const headers = {'Content-Type': 'application/json'};
+      if (T) headers['Authorization'] = 'Bearer ' + T;
+      const resp = await fetch(`/api/challenge/${ch.code}/submit`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({answers: Answers, guest_name: name})
+      });
+      const x = await resp.json();
+      showResult(x);
+
+      // Fetch and display challenge standings
+      try {
+        const lb = await api(`challenge/${ch.code}/results`);
+        if (lb && lb.results && lb.results.length) {
+          app().insertAdjacentHTML('beforeend', `
+            <div class="card" style="max-width:600px;margin:24px auto">
+              <h3 style="margin:0 0 12px">🏆 Challenge Standings: ${esc(lb.title)}</h3>
+              <table style="width:100%">
+                <thead><tr><th>Rank</th><th>Participant</th><th>Score</th><th>Date</th></tr></thead>
+                <tbody>
+                  ${lb.results.map((r, i) => `
+                    <tr class="${(r.name === name) ? 'me' : ''}">
+                      <td><b>${rankIcon(i+1)}</b></td>
+                      <td><b>${esc(r.name)}</b></td>
+                      <td><b>${r.score}/${r.total}</b></td>
+                      <td class="mut">${esc(r.time)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+              <div style="display:flex;gap:10px;margin-top:16px">
+                <button onclick="home()" style="flex:1">🏠 Back to Home</button>
+                <button onclick="studyPage()" style="flex:1;background:linear-gradient(135deg,var(--ai-violet),#7c3aed)">✨ Create New Quiz</button>
+              </div>
+            </div>
+          `);
+        }
+      } catch {}
+
+      if (x.register_prompt && !T) {
+        app().insertAdjacentHTML('beforeend', `
+          <div class="card" style="max-width:600px;margin:16px auto;text-align:center;border:1.5px solid var(--electric-border)">
+            <h2>🎓 Save your score and join the ranks!</h2>
+            <p class="mut">Create a free account to keep your XP, challenge classmates and climb the national leaderboard.</p>
+            <button onclick="auth('register')" style="width:100%;background:linear-gradient(135deg,var(--electric),#7c3aed)">Create Free Account Now →</button>
+          </div>
+        `);
+      }
+    } catch(e) {
+      alert("Error submitting challenge: " + e.message);
     }
   };
 }
