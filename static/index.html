@@ -659,6 +659,7 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none !important; 
   animation: pulse-dot 2s infinite;
 }
 @keyframes pulse-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* Table */
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -930,7 +931,10 @@ tr.me td { background: var(--electric-light); font-weight: 700; color: var(--ele
           <div class="brand-sub">A product of <b>Optimus Orien</b></div>
         </div>
       </div>
-      <div class="nav-shell" id="nav-links"></div>
+      <div class="nav-shell" id="nav-links">
+        <button class="btn-join" onclick="auth('register');toggleMobileMenu(false)">🎓 Join Free</button>
+        <button class="nav-link" onclick="auth('login');toggleMobileMenu(false)">Log In</button>
+      </div>
       <div class="nav-actions">
         <div id="nav-user-stats" class="nav-user-stats"></div>
         <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark mode">
@@ -942,13 +946,22 @@ tr.me td { background: var(--electric-light); font-weight: 700; color: var(--ele
       </div>
     </div>
     <div class="mobile-drawer" id="mobile-drawer" style="display:none">
-      <div id="mobile-drawer-links" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div id="mobile-drawer-links" style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn-join" onclick="auth('register');toggleMobileMenu(false)">🎓 Join Free</button>
+        <button class="nav-link" onclick="auth('login');toggleMobileMenu(false)">Log In</button>
+      </div>
     </div>
   </header>
 
   <main class="main-content">
     <div class="wrap">
-      <div id="app"></div>
+      <div id="app">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55vh;text-align:center;padding:40px 20px">
+          <div style="width:44px;height:44px;border:3px solid var(--electric-border);border-top-color:var(--electric);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px"></div>
+          <div style="font-size:18px;font-weight:700;color:var(--tx)">LearnHub</div>
+          <div class="mut" style="font-size:13.5px;margin-top:6px">Loading learning ecosystem...</div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -1111,7 +1124,7 @@ async function refreshUnread() {
 
 // ═══════════════════════════════ AUTH ════════════════════════════════════════
 function auth(mode = 'login') {
-  U = null; document.getElementById('nav-links').innerHTML = '';
+  U = null; renderNav();
   updateThemeBtn();
   const reg = mode === 'register';
 
@@ -1268,9 +1281,21 @@ let TM = null, TM2 = 0, Q = null, Qi = 0, Answers = [], t0, SEQ = null;
 
 async function home() {
   if (!T) { auth('login'); return; }
-  try { U = await api('me'); } catch { auth('login'); return; }
+  app().innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55vh;text-align:center;padding:40px 20px">
+      <div style="width:44px;height:44px;border:3px solid var(--electric-border);border-top-color:var(--electric);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px"></div>
+      <div style="font-size:18px;font-weight:700;color:var(--tx)">LearnHub</div>
+      <p class="mut" style="margin-top:6px;font-size:13.5px">Loading your student dashboard...</p>
+    </div>`;
+  try {
+    U = await api('me');
+  } catch (err) {
+    console.warn("api('me') failed, clearing invalid session:", err);
+    T = ''; localStorage.removeItem('t'); U = null;
+    auth('login');
+    return;
+  }
   renderNav(); refreshUnread(); PAGE = 'home';
-  app().innerHTML = `<div style="text-align:center;padding:50px 20px"><div style="font-size:36px">⏳</div><p class="mut" style="margin-top:12px">Loading your student dashboard...</p></div>`;
   const [mastery, hist, an, spotl, closest] = await Promise.all([
     api('mastery').catch(()=>[]),
     api('history').catch(()=>[]),
@@ -3420,7 +3445,13 @@ function updateThemeBtn() {
 async function plan(p) { await api('dev/plan','POST',{plan:p}); home(); }
 
 // ═══════════════════════════════ BOOT ════════════════════════════════════════
-route();
+renderNav();
+try {
+  route();
+} catch (err) {
+  console.error("LearnHub boot error:", err);
+  auth('login');
+}
 updateThemeBtn();
 </script>
 </body></html>

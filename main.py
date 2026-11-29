@@ -54,6 +54,11 @@ Base = declarative_base()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 INDEX_HTML = os.path.join(STATIC_DIR, "index.html")
+NO_CACHE_HEADERS = {
+    "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+}
 
 class User(Base):
     __tablename__ = "users"
@@ -157,10 +162,16 @@ class SquadMember(Base):
     __table_args__ = (UniqueConstraint("squad_id", "user_id"),)
 def add_col(t, c, typ):
     try:
-        from sqlalchemy import inspect, text
-        cols = [x["name"] for x in inspect(engine).get_columns(t)]
-        if c not in cols:
-            with engine.begin() as cn: cn.execute(text(f"ALTER TABLE {t} ADD COLUMN {c} {typ}"))
+        from sqlalchemy import text
+        if "postgresql" in engine.dialect.name:
+            with engine.begin() as cn:
+                cn.execute(text(f"ALTER TABLE {t} ADD COLUMN IF NOT EXISTS {c} {typ}"))
+        else:
+            from sqlalchemy import inspect
+            cols = [x["name"] for x in inspect(engine).get_columns(t)]
+            if c not in cols:
+                with engine.begin() as cn:
+                    cn.execute(text(f"ALTER TABLE {t} ADD COLUMN {c} {typ}"))
     except Exception:
         pass
 
@@ -170,6 +181,17 @@ def init_db():
     global _db_initialized
     if _db_initialized:
         return
+    try:
+        from sqlalchemy import text
+        # Fast path check: if users table already exists, verify schema in 1 quick query
+        with engine.connect() as conn:
+            conn.execute(text("SELECT id, gender, city, discoverable FROM users LIMIT 1"))
+        _db_initialized = True
+        return
+    except Exception:
+        # Schema not initialized or missing columns, run full initialization
+        pass
+
     try:
         Base.metadata.create_all(engine)
         for c_, t_ in [("dob", "VARCHAR"), ("bio", "VARCHAR"), ("parent_email", "VARCHAR"), ("parent_ok", "BOOLEAN DEFAULT TRUE"), ("discoverable", "BOOLEAN DEFAULT TRUE"), ("gender", "VARCHAR DEFAULT 'prefer_not_to_say'"), ("gender_visible", "BOOLEAN DEFAULT FALSE"), ("city", "VARCHAR DEFAULT ''")]: add_col("users", c_, t_)
@@ -686,25 +708,18 @@ def closest_rank(u: User = Depends(me), s: Session = Depends(db)):
     top_sub = s.query(OfficialQuiz.subject).join(CompAttempt, CompAttempt.quiz_id == OfficialQuiz.id).filter(CompAttempt.user_id == u.id).first()
     sub_name = top_sub[0] if top_sub else "Biology"
     
-    slices_to_check = [
-        {"title": "Global Overall", "subject": "", "grade": "", "country": "", "gender": ""},
-    ]
-    if u.country:
-        slices_to_check.append({"title": f"{u.country.title()} National", "subject": "", "grade": "", "country": u.country, "gender": ""})
-    if u.grade:
-        slices_to_check.append({"title": f"Grade {u.grade} Overall", "subject": "", "grade": u.grade, "country": "", "gender": ""})
+    slices_to_check = []
     if u.country and u.grade:
         slices_to_check.append({"title": f"{u.country.title()} Grade {u.grade}", "subject": "", "grade": u.grade, "country": u.country, "gender": ""})
-    if sub_name:
-        slices_to_check.append({"title": f"{sub_name.title()} Global", "subject": sub_name, "grade": "", "country": "", "gender": ""})
-    if u.country and u.grade and sub_name:
-        slices_to_check.append({"title": f"Grade {u.grade} {sub_name.title()} — {u.country.title()}", "subject": sub_name, "grade": u.grade, "country": u.country, "gender": ""})
+    elif u.country:
+        slices_to_check.append({"title": f"{u.country.title()} National", "subject": "", "grade": "", "country": u.country, "gender": ""})
+    elif u.grade:
+        slices_to_check.append({"title": f"Grade {u.grade} Overall", "subject": "", "grade": u.grade, "country": "", "gender": ""})
+
     if getattr(u, "gender", "") == "female":
-        slices_to_check.append({"title": "Girls Division — Global", "subject": "", "grade": "", "country": "", "gender": "female"})
-        if u.country:
-            slices_to_check.append({"title": f"Girls Division — {u.country.title()}", "subject": "", "grade": "", "country": u.country, "gender": "female"})
-        if u.country and u.grade and sub_name:
-            slices_to_check.append({"title": f"Grade {u.grade} {sub_name.title()} — Girls Division — {u.country.title()}", "subject": sub_name, "grade": u.grade, "country": u.country, "gender": "female"})
+        slices_to_check.append({"title": f"Girls Division — {u.country.title() if u.country else 'Global'}", "subject": "", "grade": "", "country": u.country or "", "gender": "female"})
+
+    slices_to_check.append({"title": "Global Overall", "subject": "", "grade": "", "country": "", "gender": ""})
 
     candidates = []
     for sl in slices_to_check:
@@ -714,7 +729,7 @@ def closest_rank(u: User = Depends(me), s: Session = Depends(db)):
         if sl["grade"]: q = q.filter(func.lower(User.grade) == sl["grade"].strip().lower())
         if sl["country"]: q = q.filter(func.lower(User.country) == sl["country"].strip().lower())
         if sl["gender"] == "female": q = q.filter(func.lower(User.gender) == "female")
-        rows = q.group_by(User.id).order_by(desc("pts")).all()
+        rows = q.group_by(User.id).order_by(desc("pts")).limit(50).all()
         
         my_idx = next((i for i, r in enumerate(rows) if r.id == u.id), None)
         my_pts = int(rows[my_idx].pts or 0) if my_idx is not None else int(u.xp or 0)
@@ -1143,7 +1158,7 @@ def verify(code: str, s: Session = Depends(db)):
     if not c: return {"valid": False}
     return {"valid": True, "name": s.get(User, c.user_id).name, "competition": c.title, "rank": c.rank, "date": c.created.strftime("%d %B %Y"), "code": c.code}
 @app.get("/verify/{code}")
-def verify_page(code: str): return FileResponse(INDEX_HTML)
+def verify_page(code: str): return FileResponse(INDEX_HTML, headers=NO_CACHE_HEADERS)
 
 CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plans.json"))); PLANS = CFG["plans"]  # edit plans.json to change limits, prices, currencies
 PROVIDER = os.getenv("PAYMENTS_PROVIDER", "mock"); RANK = {"free": 0, "sprint": 1, "pro": 2, "squad": 3}
@@ -1660,15 +1675,15 @@ def top_users(by: str = "xp", u: User = Depends(need_admin), s: Session = Depend
 
 # ── ROUTE CATCH-ALLS FOR SPA ───────────────────────────────────────────────────
 @app.get("/mock-pay/{ref}")
-def mock_page(ref: str): return FileResponse(INDEX_HTML)
+def mock_page(ref: str): return FileResponse(INDEX_HTML, headers=NO_CACHE_HEADERS)
 
 @app.get("/challenge/{code}")
-def challenge_page(code: str): return FileResponse(INDEX_HTML)
+def challenge_page(code: str): return FileResponse(INDEX_HTML, headers=NO_CACHE_HEADERS)
 
 @app.get("/quiz/{slug}")
-def public_quiz_page(slug: str): return FileResponse(INDEX_HTML)
+def public_quiz_page(slug: str): return FileResponse(INDEX_HTML, headers=NO_CACHE_HEADERS)
 
 @app.get("/")
-def index(): return FileResponse(INDEX_HTML)
+def index(): return FileResponse(INDEX_HTML, headers=NO_CACHE_HEADERS)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
