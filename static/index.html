@@ -1038,7 +1038,16 @@ function route() {
   if (path.startsWith('/challenge/')) { guestChallenge(path.split('/challenge/')[1]); return; }
   if (path.startsWith('/quiz/')) { guestPublicQuiz(path.split('/quiz/')[1]); return; }
   if (path.startsWith('/verify/')) { verifyCert(path.split('/verify/')[1]); return; }
+  if (path.startsWith('/passport/verify/')) { verifyPassportCert(path.split('/passport/verify/')[1]); return; }
+  if (path.startsWith('/room/')) { roomView(path.split('/room/')[1]); return; }
   if (path.startsWith('/mock-pay/')) { mockPay(path.split('/mock-pay/')[1]); return; }
+  if (path === '/feynman') { feynmanPage(); return; }
+  if (path === '/brain-shield') { brainShieldPage(); return; }
+  if (path === '/exam-simulator') { examSimulatorPage(); return; }
+  if (path === '/synergy') { synergyPage(); return; }
+  if (path === '/bounty') { bountyMarketPage(); return; }
+  if (path === '/curriculum') { conceptBridgesPage(); return; }
+  if (path === '/passport') { skillPassportPage(); return; }
   if (!T) { auth('login'); return; }
   home();
 }
@@ -1083,9 +1092,13 @@ function renderNav() {
   const navHtml = `
     <button class="nav-link ${PAGE==='home'?'active':''}" onclick="home();toggleMobileMenu(false)">🏠 Home</button>
     <button class="nav-link ${PAGE==='study'?'active':''}" onclick="studyPage();toggleMobileMenu(false)">✨ AI Study</button>
+    <button class="nav-link ${PAGE==='feynman'?'active':''}" onclick="feynmanPage();toggleMobileMenu(false)">🎙️ Feynman</button>
+    <button class="nav-link ${PAGE==='shield'?'active':''}" onclick="brainShieldPage();toggleMobileMenu(false)">🛡️ Brain Shield</button>
     <button class="nav-link ${PAGE==='official'?'active':''}" onclick="official();toggleMobileMenu(false)">🏆 Compete</button>
     <button class="nav-link ${PAGE==='board'?'active':''}" onclick="board();toggleMobileMenu(false)">📊 Ranks</button>
     <button class="nav-link ${PAGE==='community'?'active':''}" onclick="comm();toggleMobileMenu(false)">👥 Community</button>
+    <button class="nav-link ${PAGE==='bounty'?'active':''}" onclick="bountyMarketPage();toggleMobileMenu(false)">💰 Bounties</button>
+    <button class="nav-link ${PAGE==='passport'?'active':''}" onclick="skillPassportPage();toggleMobileMenu(false)">🎓 Passport</button>
     <button class="nav-link ${PAGE==='rewards'?'active':''}" onclick="rewardsPage();toggleMobileMenu(false)">🎖 Rewards</button>
     <button class="nav-link ${PAGE==='plans'?'active':''}" onclick="plansPage();toggleMobileMenu(false)">💎 Plans</button>
     ${U.admin ? `<button class="nav-link ${PAGE==='admin'?'active':''}" onclick="adminPage();toggleMobileMenu(false)">⚙️ Admin</button>` : ''}
@@ -1493,34 +1506,76 @@ async function home() {
       <div class="stat"><span style="color:var(--comp-coral)">📝 Quizzes</span><b style="background:linear-gradient(90deg,var(--comp-coral),var(--ai-violet));-webkit-background-clip:text;color:transparent">${hist.length}</b><span>Completed</span></div>
     </div>
 
-    <!-- 3. ACTION CARDS (4 Modules) -->
-    <div class="action-grid">
+    <!-- 3. ACTION CARDS (Optimus Orien Master Ecosystems) -->
+    <div class="action-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div class="action-card" onclick="studyPage()">
         <div class="action-icon" style="background:var(--ai-violet-light);color:var(--ai-violet)">✨</div>
         <div>
-          <div class="action-title">AI Study Coach</div>
-          <div class="action-desc">Generate quizzes from notes or topics</div>
+          <div class="action-title">Curriculum Engine</div>
+          <div class="action-desc">IB, Cambridge, AP, FBISE &amp; Queues</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="feynmanPage()">
+        <div class="action-icon" style="background:rgba(236,72,153,0.12);color:var(--social-pink)">🎙️</div>
+        <div>
+          <div class="action-title">Teach-the-AI Feynman</div>
+          <div class="action-desc">Oral defense &amp; conceptual mastery</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="brainShieldPage()">
+        <div class="action-icon" style="background:var(--mastery-green-light);color:var(--mastery-green)">🛡️</div>
+        <div>
+          <div class="action-title">Brain Shield</div>
+          <div class="action-desc">Ebbinghaus retention &amp; micro-quizzes</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="conceptBridgesPage()">
+        <div class="action-icon" style="background:rgba(79,70,229,0.12);color:var(--electric)">🌉</div>
+        <div>
+          <div class="action-title">Concept Bridges</div>
+          <div class="action-desc">Multi-curriculum equivalent mapping</div>
         </div>
       </div>
       <div class="action-card" onclick="official()">
         <div class="action-icon" style="background:var(--comp-coral-light);color:var(--comp-coral)">🏆</div>
         <div>
-          <div class="action-title">International Arena</div>
-          <div class="action-desc">Compete in official live tournaments</div>
+          <div class="action-title">World Tournaments</div>
+          <div class="action-desc">Official ranked speed &amp; skill arena</div>
         </div>
       </div>
-      <div class="action-card" onclick="comm('discover')">
-        <div class="action-icon" style="background:var(--social-pink-light);color:var(--social-pink)">👯</div>
+      <div class="action-card" onclick="synergyPage()">
+        <div class="action-icon" style="background:rgba(139,92,246,0.12);color:var(--ai-violet)">🧬</div>
         <div>
-          <div class="action-title">Study Twins</div>
-          <div class="action-desc">Find peers with complementary skills</div>
+          <div class="action-title">Synergy Duos</div>
+          <div class="action-desc">Complementary peer learning pairs</div>
         </div>
       </div>
-      <div class="action-card" onclick="${weak.length ? 'redeem()' : 'studyPage()'}">
-        <div class="action-icon" style="background:var(--mastery-green-light);color:var(--mastery-green)">🎯</div>
+      <div class="action-card" onclick="studyRoomsPage()">
+        <div class="action-icon" style="background:rgba(6,182,212,0.12);color:var(--b)">🎙️</div>
         <div>
-          <div class="action-title">Weakness Revision</div>
-          <div class="action-desc">${weak.length ? `${weak.length} gap topics to redeem` : '100% up to date on topics'}</div>
+          <div class="action-title">Live Study Rooms</div>
+          <div class="action-desc">Pomodoro, Whiteboard &amp; @OrienAI</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="bountyMarketPage()">
+        <div class="action-icon" style="background:rgba(245,158,11,0.12);color:var(--y)">💰</div>
+        <div>
+          <div class="action-title">Bounty Marketplace</div>
+          <div class="action-desc">Stake XP &amp; solve peer challenges</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="examSimulatorPage()">
+        <div class="action-icon" style="background:rgba(99,102,241,0.12);color:var(--electric)">📊</div>
+        <div>
+          <div class="action-title">Exam Simulator</div>
+          <div class="action-desc">Predictive What-If grade projection</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="skillPassportPage()">
+        <div class="action-icon" style="background:var(--streak-gold-light);color:var(--streak-gold)">🎓</div>
+        <div>
+          <div class="action-title">Skill Passport</div>
+          <div class="action-desc">Cryptographic verified credentials</div>
         </div>
       </div>
     </div>
@@ -1640,29 +1695,79 @@ function frame_icon(f) {
 async function studyPage() {
   if (!U) return auth();
   PAGE = 'study';
-  const [mastery, hist] = await Promise.all([api('mastery'), api('history')]);
+  const [mastery, hist, boards] = await Promise.all([
+    api('mastery').catch(()=>[]),
+    api('history').catch(()=>[]),
+    api('curriculum/boards').catch(()=>[])
+  ]);
   const weak = mastery.filter(x => x.status==='red');
   const green = mastery.filter(x => x.status==='green');
   const yellow = mastery.filter(x => x.status==='yellow');
 
+  window._curriculumBoards = boards;
+
   app().innerHTML = `
-    <h2>✨ AI Study Hub</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <h2 style="margin:0">✨ AI Curriculum &amp; Learning Engine</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost sm" onclick="feynmanPage()">🎙️ Teach-the-AI Feynman</button>
+        <button class="ghost sm" onclick="brainShieldPage()">🛡️ Brain Shield</button>
+        <button class="ghost sm" onclick="conceptBridgesPage()">🌉 Concept Bridges</button>
+      </div>
+    </div>
+
     <div class="grid">
-      <div class="card">
-        <h2>Generate a Quiz</h2>
-        <div class="row"><div><label>Subject</label><input id="s" placeholder="e.g. Physics"></div>
-        <div><label>Topic</label><input id="t" placeholder="e.g. Newton's Laws"></div></div>
-        <label>Grade / curriculum</label><input id="gr" value="${esc(U.grade)}" placeholder="e.g. 10 or IGCSE">
+      <div class="card" style="border-top:3px solid var(--electric)">
+        <div class="module-badge badge-ai" style="margin-bottom:8px">Global Curriculum &amp; Assessment</div>
+        <h2 style="margin:0 0 12px">Generate Curriculum Quiz</h2>
+
+        <!-- Global Curriculum Board Selector -->
+        <label>International Education Board / System</label>
+        <select id="cur-board" onchange="onCurriculumBoardChange(this.value)">
+          <option value="">Select Curriculum (or Enter Custom)</option>
+          ${boards.map(b => `<option value="${esc(b.code)}">${esc(b.name)} (${esc(b.country)})</option>`).join('')}
+          <option value="CUSTOM">Custom / Unlisted Curriculum</option>
+        </select>
+
         <div class="row">
-          <div><label>Difficulty</label><select id="d"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Ultra-Hard</option></select></div>
-          <div><label>Questions</label><input id="q" type="number" value="5" min="3" max="15"></div>
+          <div>
+            <label>Subject</label>
+            <div id="cur-subject-wrap">
+              <input id="s" placeholder="e.g. Physics, Chemistry, Math">
+            </div>
+          </div>
+          <div>
+            <label>Chapter / Topic</label>
+            <div id="cur-topic-wrap">
+              <input id="t" placeholder="e.g. Waves, Newton's Laws">
+            </div>
+          </div>
         </div>
-        <label>Notes (optional)</label>
-        <textarea id="no" rows="4" placeholder="Paste your study notes here…"></textarea>
-        <label>Or upload PDF (Exam Sprint / Pro)</label>
+
+        <div class="row">
+          <div><label>Grade / Level</label><input id="gr" value="${esc(U.grade || '10')}" placeholder="e.g. Grade 10, A-Level, DP1"></div>
+          <div><label>Difficulty</label><select id="d"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Ultra-Hard</option></select></div>
+        </div>
+
+        <div class="row">
+          <div><label>Number of Questions (3–15)</label><input id="q" type="number" value="5" min="3" max="15"></div>
+          <div>
+            <label>Quiz Mode</label>
+            <select id="cur-mode">
+              <option value="combined" selected>Mode A: Combined Adaptive Quiz</option>
+              <option value="queue">Mode B: Sequential Quiz Queue</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Paste notes (optional — strictly verified against hallucination)</label>
+        <textarea id="no" rows="3" placeholder="Paste your study notes or textbook summary here…"></textarea>
+
+        <label>Or upload educational PDF (Exam Sprint / Pro)</label>
         <input type="file" accept=".pdf" onchange="uploadPdf(this)">
-        <div class="err" id="err"></div>
-        <button id="gb" onclick="genQuiz()" style="width:100%">Generate quiz</button>
+
+        <div class="err" id="err" style="margin-bottom:8px"></div>
+        <button id="gb" onclick="genCurriculumQuiz()" style="width:100%;font-size:15px;padding:12px;font-weight:700">Generate Curriculum Quiz →</button>
       </div>
 
       <div>
@@ -1799,6 +1904,55 @@ async function nextQ() {
   Qi++;
   if (Qi < Q.questions.length) { renderQuestion(); return; }
   clearInterval(TM); TM2 = 0;
+
+  if (Q.isChallenge) {
+    const headers = {'Content-Type': 'application/json'};
+    if (T) headers['Authorization'] = 'Bearer ' + T;
+    try {
+      const resp = await fetch(`/api/challenge/${Q.challengeCode}/submit`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({answers: Answers, guest_name: Q.guestName || (U ? U.name : 'Student')})
+      });
+      const x = await resp.json();
+      showResult(x);
+
+      // Fetch and display challenge standings
+      try {
+        const lb = await api(`challenge/${Q.challengeCode}/results`);
+        if (lb && lb.results && lb.results.length) {
+          app().insertAdjacentHTML('beforeend', `
+            <div class="card" style="max-width:640px;margin:24px auto;box-shadow:var(--card-shadow-hover)">
+              <div class="module-badge badge-comp" style="margin-bottom:8px">🏆 Live Challenge Standings</div>
+              <h3 style="margin:0 0 12px">⚔️ Standings: ${esc(lb.title)}</h3>
+              <table style="width:100%">
+                <thead><tr><th>Rank</th><th>Competitor</th><th>Score</th><th>Date</th></tr></thead>
+                <tbody>
+                  ${lb.results.map((r, i) => `
+                    <tr class="${(r.name === Q.guestName || (U && r.name === U.name)) ? 'me' : ''}">
+                      <td><b>${rankIcon(i+1)}</b></td>
+                      <td><b>${esc(r.name)}</b></td>
+                      <td><b>${r.score}/${r.total}</b></td>
+                      <td class="mut">${esc(r.time)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+              <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+                <button onclick="home()" style="flex:1">🏠 Dashboard</button>
+                <button onclick="studyPage()" style="flex:1;background:linear-gradient(135deg,var(--ai-violet),#7c3aed)">✨ Create New Quiz</button>
+                <button onclick="official()" style="flex:1;background:linear-gradient(135deg,var(--comp-coral),#ef4444)">🏆 International Tournaments</button>
+              </div>
+            </div>
+          `);
+        }
+      } catch {}
+    } catch(err) {
+      alert("Error submitting challenge: " + err.message);
+    }
+    return;
+  }
+
   const ep = Q.off ? `official/${Q.id}/submit` : `quiz/${Q.id}/submit`;
   const x = await api(ep, 'POST', {answers: Answers});
   showResult(x);
@@ -1807,6 +1961,8 @@ async function nextQ() {
 function showResult(x) {
   const pct = Math.round((x.score / x.total) * 100);
   const color = pct >= 80 ? 'var(--g)' : pct >= 50 ? 'var(--y)' : 'var(--r)';
+  const hasCognitive = x.cognitive_summary && Object.keys(x.cognitive_summary).length > 0;
+
   app().innerHTML = `
     <div class="card" style="max-width:720px;margin:0 auto">
       <div style="text-align:center;padding:20px 0">
@@ -1817,18 +1973,50 @@ function showResult(x) {
         ${x.points != null ? `<div style="color:var(--y);margin-top:4px">+${x.points} rank points</div>` : ''}
         ${x.note ? `<div class="ok" style="margin-top:8px">${esc(x.note)}</div>` : ''}
       </div>
+
+      <!-- Cognitive Error Fingerprint Diagnostic -->
+      ${hasCognitive ? `
+        <div style="background:var(--card-hover);border:1.5px solid var(--electric-border);border-radius:14px;padding:16px 20px;margin-bottom:20px">
+          <div class="module-badge badge-ai" style="margin-bottom:6px">🧠 Cognitive Error Fingerprint</div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:8px">AI Error Diagnostic &amp; Root-Cause Analysis</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            ${Object.entries(x.cognitive_summary).map(([k, count]) => `
+              <span class="tag tag-r" style="font-size:12px;text-transform:capitalize">⚠️ ${esc(k)}: ${count}</span>
+            `).join('')}
+          </div>
+          <p class="mut" style="font-size:13px;margin:0 0 12px">Our cognitive intelligence engine analyzed your steps to pinpoint why these mistakes occurred instead of generic right/wrong grading.</p>
+          <button onclick="startTargetedRedemption()" style="background:linear-gradient(135deg,var(--comp-coral),#ef4444);font-size:13px;font-weight:700;padding:10px 18px">
+            ⚡ Generate Targeted Redemption Quiz (3x XP) →
+          </button>
+        </div>
+      ` : ''}
+
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
         <button onclick="home()" class="ghost" style="flex:1">🏠 Dashboard</button>
         <button onclick="openInstantBattleModal()" style="flex:1.5;background:linear-gradient(135deg,var(--comp-coral),#ef4444);font-weight:700">⚔️ Challenge Classmates (Battle Link) →</button>
       </div>
+
       ${x.review.map(v=>`
         <div class="rev">
           <b>${esc(v.question)}</b><br>
           <span class="${v.correct?'ok':'bad'}">Your answer: ${fmt(v.yours)||'—'}</span>
           ${!v.correct ? `<br>Correct: <b>${fmt(v.answer)}</b>` : ''}
+          ${v.error_type ? `<div class="tag tag-r" style="margin:6px 0 2px;font-size:11px">🔍 Classified Error: <b>${esc(v.error_type.toUpperCase())}</b> (${v.confidence ? Math.round(v.confidence*100) : 85}% confidence)</div>` : ''}
+          ${v.remediation_advice ? `<div style="font-size:12.5px;color:var(--tx);background:var(--blue-bg);padding:8px 12px;border-radius:8px;margin-top:4px">💡 <b>AI Remediation Tip:</b> ${esc(v.remediation_advice)}</div>` : ''}
           ${v.explanation ? `<br><span class="mut">${esc(v.explanation)}</span>` : ''}
         </div>`).join('')}
     </div>`;
+}
+
+async function startTargetedRedemption() {
+  app().innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:40px">⚡</div><p style="margin-top:12px;font-weight:700">Generating Cognitive Targeted Redemption Quiz…</p><p class="mut">Focusing exclusively on your verified misconception patterns</p></div>`;
+  try {
+    const qz = await api('cognitive/targeted_redemption', 'POST');
+    playQuiz(qz);
+  } catch(e) {
+    alert("Error generating redemption quiz: " + e.message);
+    home();
+  }
 }
 
 function shareResult(score, total) {
@@ -2642,14 +2830,183 @@ async function loadMyChallenges() {
 }
 
 // ═══════════════════════════════ GUEST: CHALLENGE ════════════════════════════
-function loginForChallenge(code) {
-  sessionStorage.pending_challenge = code;
-  auth('login');
+function switchChallengeAuth(mode) {
+  const pLogin = document.getElementById('ch-panel-login');
+  const pReg = document.getElementById('ch-panel-reg');
+  const pForgot = document.getElementById('ch-panel-forgot');
+  const tLogin = document.getElementById('ch-tab-login');
+  const tReg = document.getElementById('ch-tab-reg');
+  if (tLogin) tLogin.classList.remove('active');
+  if (tReg) tReg.classList.remove('active');
+  if (pLogin) pLogin.style.display = 'none';
+  if (pReg) pReg.style.display = 'none';
+  if (pForgot) pForgot.style.display = 'none';
+
+  if (mode === 'login') {
+    if (tLogin) tLogin.classList.add('active');
+    if (pLogin) pLogin.style.display = 'block';
+  } else if (mode === 'register') {
+    if (tReg) tReg.classList.add('active');
+    if (pReg) pReg.style.display = 'block';
+  } else if (mode === 'forgot') {
+    if (pForgot) pForgot.style.display = 'block';
+  }
 }
 
-function registerForChallenge(code) {
-  sessionStorage.pending_challenge = code;
-  auth('register');
+function chDobValue() {
+  const d = val('ch-bd'), m = val('ch-bm'), y = val('ch-by');
+  if (!d || !m || !y) return '';
+  return `${y}-${m}-${String(d).padStart(2,'0')}`;
+}
+
+function chkChallengeAge() {
+  const dob = chDobValue();
+  const errEl = document.getElementById('ch-dob-err');
+  if (!dob) return;
+  const age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 86400000));
+  if (errEl) {
+    if (age < 13) errEl.textContent = 'You must be at least 13 to join.';
+    else errEl.textContent = '';
+  }
+  const pe = document.getElementById('ch-pe');
+  if (pe) pe.style.display = (age >= 13 && age < 16) ? '' : 'none';
+}
+
+function showGuestInput() {
+  const b = document.getElementById('ch-guest-box');
+  if (b) b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}
+
+async function doChallengeLogin(code) {
+  const email = val('ch-le').trim().toLowerCase();
+  const password = val('ch-lp');
+  const errEl = document.getElementById('ch-auth-err');
+  const btn = document.getElementById('ch-login-btn');
+  if (!email || !password) {
+    if (errEl) errEl.textContent = 'Please enter your email and password.';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Logging in...';
+  if (errEl) errEl.textContent = '';
+  try {
+    const d = await api('login', 'POST', { email, password });
+    T = d.token; localStorage.t = T; U = d.user;
+    renderNav();
+    launchChallengeQuiz(window._activeChallenge, U.name, true);
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = 'Log In & Start Challenge →';
+  }
+}
+
+async function doChallengeRegister(code) {
+  const name = val('ch-rn').trim();
+  const email = val('ch-re').trim().toLowerCase();
+  const password = val('ch-rp');
+  const country = val('ch-rc').trim();
+  const grade = val('ch-rg').trim();
+  const dob = chDobValue();
+  const errEl = document.getElementById('ch-reg-err');
+  const btn = document.getElementById('ch-reg-btn');
+  if (!name || name.length < 2) {
+    if (errEl) errEl.textContent = 'Please enter a name / username (at least 2 characters).';
+    return;
+  }
+  if (!dob) {
+    if (errEl) errEl.textContent = 'Please select your full date of birth.';
+    return;
+  }
+  const age = Math.floor((Date.now() - new Date(dob)) / (365.25 * 86400000));
+  if (age < 13) {
+    if (errEl) errEl.textContent = 'You must be at least 13 to join.';
+    return;
+  }
+  if (!email || !email.includes('@')) {
+    if (errEl) errEl.textContent = 'Please enter a valid email address.';
+    return;
+  }
+  if (!password || password.length < 8) {
+    if (errEl) errEl.textContent = 'Password must be 8+ characters with letters and numbers.';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Creating account...';
+  if (errEl) errEl.textContent = '';
+  try {
+    const d = await api('register', 'POST', {
+      name, email, password, country: country || 'Global', grade: grade || '10', dob
+    });
+    T = d.token; localStorage.t = T; U = d.user;
+    renderNav();
+    launchChallengeQuiz(window._activeChallenge, U.name, true);
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = 'Create Account & Start Challenge →';
+  }
+}
+
+async function reqChallengeForgot(code) {
+  const email = val('ch-fe').trim().toLowerCase();
+  const errEl = document.getElementById('ch-ferr');
+  const btn = document.getElementById('ch-fbtn1');
+  if (!email || !email.includes('@')) {
+    if (errEl) errEl.textContent = 'Please enter a valid email address.';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending code...';
+  if (errEl) errEl.textContent = '';
+  try {
+    const d = await api('auth/forgot_password', 'POST', { email });
+    document.getElementById('ch-forgot-step1').style.display = 'none';
+    document.getElementById('ch-forgot-step2').style.display = 'block';
+    window._chResetEmail = email;
+    const msgEl = document.getElementById('ch-fmsg');
+    if (msgEl) msgEl.innerHTML = `✅ Reset code: <b style="font-size:18px;color:var(--tx);letter-spacing:2px">${d.code}</b><br><span style="font-size:12px;color:var(--mut)">Valid for 15 minutes. Enter code &amp; new password below:</span>`;
+    const codeInp = document.getElementById('ch-fcode');
+    if (codeInp && d.code) codeInp.value = d.code;
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = 'Send 6-Digit Code →';
+  }
+}
+
+async function submitChallengeForgot(code) {
+  const email = window._chResetEmail || val('ch-fe').trim().toLowerCase();
+  const resetCode = val('ch-fcode').trim();
+  const p1 = val('ch-fp');
+  const p2 = val('ch-fp2');
+  const errEl = document.getElementById('ch-ferr2');
+  const btn = document.getElementById('ch-fbtn2');
+  if (!resetCode) {
+    if (errEl) errEl.textContent = 'Please enter the 6-digit verification code.';
+    return;
+  }
+  if (!p1 || p1.length < 8) {
+    if (errEl) errEl.textContent = 'Password must be at least 8 characters with letters and numbers.';
+    return;
+  }
+  if (p1 !== p2) {
+    if (errEl) errEl.textContent = 'Passwords do not match.';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Updating password...';
+  if (errEl) errEl.textContent = '';
+  try {
+    const d = await api('auth/reset_password', 'POST', { email, code: resetCode, new_password: p1 });
+    T = d.token; localStorage.t = T; U = d.user;
+    renderNav();
+    launchChallengeQuiz(window._activeChallenge, U.name, true);
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = 'Reset Password & Start Challenge →';
+  }
 }
 
 async function guestChallenge(code) {
@@ -2672,57 +3029,173 @@ async function guestChallenge(code) {
   }
 
   if (U) {
-    app().innerHTML = `<div class="card" style="max-width:600px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
-      <div class="module-badge badge-comp" style="margin-bottom:12px">⚔️ Challenge Arena</div>
-      <h2 style="margin:0 0 8px">⚡ Challenge: ${esc(ch.title)}</h2>
-      <p class="mut" style="margin:0 0 16px">${ch.questions.length} Questions · Subject: <b>${esc(ch.subject)}</b> · ${ch.uses}/${ch.max_uses} Attempts Taken · Expires ${esc(ch.expires)}</p>
+    app().innerHTML = `
+      <div class="card" style="max-width:600px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
+        <div class="module-badge badge-comp" style="margin-bottom:12px">⚔️ Challenge Arena</div>
+        <h2 style="margin:0 0 8px">⚡ Challenge: ${esc(ch.title)}</h2>
+        <p class="mut" style="margin:0 0 16px">${ch.questions.length} Questions · Subject: <b>${esc(ch.subject)}</b> · ${ch.uses}/${ch.max_uses} Attempts Taken · Expires ${esc(ch.expires)}</p>
 
-      <div style="background:var(--card-hover);padding:14px 18px;border-radius:12px;border:1px solid var(--electric-border);margin-bottom:20px">
-        <div class="mut" style="font-size:12px;margin-bottom:4px">Playing as:</div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <div style="font-size:24px">🎓</div>
-          <div>
-            <div style="font-size:15px;font-weight:700;color:var(--tx)">${esc(U.name)}</div>
-            <div class="mut" style="font-size:12px">Grade ${esc(U.grade || 'Student')} · ${esc(U.country || 'Global')} · 🔥 ${U.streak || 0}d streak</div>
+        <div style="background:var(--card-hover);padding:14px 18px;border-radius:12px;border:1px solid var(--electric-border);margin-bottom:20px">
+          <div class="mut" style="font-size:12px;margin-bottom:4px">Playing as:</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:24px">🎓</div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--tx)">${esc(U.name)}</div>
+              <div class="mut" style="font-size:12px">Grade ${esc(U.grade || 'Student')} · ${esc(U.country || 'Global')} · 🔥 ${U.streak || 0}d streak</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <button onclick="startActiveChallenge()" style="width:100%;font-size:16px;padding:14px;font-weight:800;background:linear-gradient(135deg,var(--electric),#7c3aed)">
-        ⚔️ Start Challenge Now →
-      </button>
-    </div>`;
+        <button onclick="startActiveChallenge()" style="width:100%;font-size:16px;padding:14px;font-weight:800;background:linear-gradient(135deg,var(--electric),#7c3aed)">
+          ⚔️ Start Challenge Now →
+        </button>
+      </div>`;
   } else {
-    app().innerHTML = `<div class="card" style="max-width:600px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
-      <div class="module-badge badge-ai" style="margin-bottom:12px">⚡ LearnHub Challenge</div>
-      <h2 style="margin:0 0 8px">⚡ Challenge: ${esc(ch.title)}</h2>
-      <p class="mut" style="margin:0 0 20px">${ch.questions.length} Questions · Subject: <b>${esc(ch.subject)}</b> · ${ch.uses}/${ch.max_uses} Attempts Taken · Expires ${esc(ch.expires)}</p>
+    const thisYear = new Date().getFullYear();
+    const years = Array.from({length: 76}, (_,i) => thisYear - 5 - i);
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const days = Array.from({length: 31}, (_,i) => i + 1);
 
-      <div style="background:linear-gradient(135deg,rgba(79,70,229,0.06),rgba(236,72,153,0.06));border:1.5px solid var(--electric-border);border-radius:16px;padding:24px 20px;text-align:center;margin-bottom:20px">
-        <div style="font-size:42px;margin-bottom:10px">🔐</div>
-        <h3 style="margin:0 0 8px;font-size:18px">Please Sign In to Start Challenge</h3>
-        <p class="mut" style="font-size:13.5px;max-width:440px;margin:0 auto 20px">
-          To record your score, rank against your friend, and earn XP on the global leaderboards, please log in or create your free account!
-        </p>
+    app().innerHTML = `
+      <div class="card" style="max-width:540px;margin:30px auto;box-shadow:var(--card-shadow-hover)">
+        <div class="auth-brand-badge">
+          <div class="auth-brand-logo">⚡</div>
+          <div>
+            <div class="auth-brand-title">LearnHub</div>
+            <div class="auth-brand-parent">A product of <strong>Optimus Orien</strong></div>
+          </div>
+        </div>
 
-        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-          <button onclick="loginForChallenge('${code}')" style="background:linear-gradient(135deg,var(--electric),#7c3aed);flex:1;min-width:140px;font-size:14.5px;font-weight:700;padding:12px 20px">
-            👋 Log In to Play
-          </button>
-          <button onclick="registerForChallenge('${code}')" style="background:linear-gradient(135deg,var(--comp-coral),#ef4444);flex:1;min-width:140px;font-size:14.5px;font-weight:700;padding:12px 20px">
-            🎓 Create Free Account
+        <div style="text-align:center;margin-bottom:18px">
+          <div class="module-badge badge-comp" style="margin-bottom:8px">⚔️ Challenge Invitation</div>
+          <h2 style="margin:0 0 6px">⚡ Challenge: ${esc(ch.title)}</h2>
+          <p class="mut" style="margin:0;font-size:13.5px">${ch.questions.length} Questions · Subject: <b>${esc(ch.subject)}</b> · Expires ${esc(ch.expires)}</p>
+        </div>
+
+        <div style="background:var(--card-hover);padding:12px 16px;border-radius:12px;margin-bottom:18px;border:1px solid var(--electric-border);text-align:center">
+          <p style="margin:0;font-size:13px;color:var(--tx-sec);line-height:1.4">
+            🎯 <strong>Your friend has challenged you!</strong><br>
+            Please log in or create your free account to accept the challenge, record your official score, and climb the rankings.
+          </p>
+        </div>
+
+        <!-- Auth Tabs: Login vs Register -->
+        <div class="tabs" style="margin-bottom:16px">
+          <div class="tab active" id="ch-tab-login" onclick="switchChallengeAuth('login')">👋 Log In</div>
+          <div class="tab" id="ch-tab-reg" onclick="switchChallengeAuth('register')">🎓 Create Free Account</div>
+        </div>
+
+        <!-- Login Panel -->
+        <div id="ch-panel-login">
+          <label>Email Address</label>
+          <input id="ch-le" type="email" placeholder="student@email.com" autocomplete="email">
+
+          <label>Password</label>
+          <input id="ch-lp" type="password" placeholder="Enter password" autocomplete="current-password">
+
+          <div style="display:flex;justify-content:flex-end;margin:-4px 0 12px">
+            <a href="#" onclick="switchChallengeAuth('forgot');return false" style="font-size:12.5px;color:var(--electric);font-weight:600;text-decoration:none">Forgot password?</a>
+          </div>
+
+          <div class="err" id="ch-auth-err" style="margin-bottom:10px"></div>
+
+          <button id="ch-login-btn" onclick="doChallengeLogin('${code}')" style="width:100%;font-size:15px;padding:12px;font-weight:700;background:linear-gradient(135deg,var(--electric),#7c3aed)">
+            Log In &amp; Start Challenge →
           </button>
         </div>
-      </div>
 
-      <div style="border-top:1px dashed var(--line);padding-top:16px;margin-top:16px">
-        <label class="mut" style="font-size:12px">Or play as temporary guest without saving score:</label>
-        <div style="display:flex;gap:8px;margin-top:6px">
-          <input id="gname" placeholder="Enter guest name" style="margin:0">
-          <button onclick="startGuestChallengeDirect('${code}')" class="ghost" style="white-space:nowrap;padding:8px 16px">Play as Guest →</button>
+        <!-- Register Panel -->
+        <div id="ch-panel-reg" style="display:none">
+          <label>Full Name / Username</label>
+          <input id="ch-rn" placeholder="Choose a unique username" autocomplete="name">
+
+          <div class="row">
+            <div><label>Country</label><input id="ch-rc" placeholder="e.g. Pakistan"></div>
+            <div><label>Grade / Class</label><input id="ch-rg" placeholder="e.g. 10"></div>
+          </div>
+
+          <label>Date of Birth</label>
+          <div style="display:grid;grid-template-columns:2fr 2.5fr 2fr;gap:8px;margin:5px 0 4px">
+            <select id="ch-bd" onchange="chkChallengeAge()">
+              <option value="">Day</option>
+              ${days.map(d=>`<option value="${d}">${d}</option>`).join('')}
+            </select>
+            <select id="ch-bm" onchange="chkChallengeAge()">
+              <option value="">Month</option>
+              ${months.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('')}
+            </select>
+            <select id="ch-by" onchange="chkChallengeAge()">
+              <option value="">Year</option>
+              ${years.map(y=>`<option value="${y}">${y}</option>`).join('')}
+            </select>
+          </div>
+          <div class="err" id="ch-dob-err" style="margin-bottom:8px"></div>
+
+          <div id="ch-pe" style="display:none;margin-bottom:8px">
+            <label>Parent / guardian email <span style="color:var(--r)">(required under 16)</span></label>
+            <input id="ch-pm" type="email" placeholder="parent@email.com">
+          </div>
+
+          <label>Email Address</label>
+          <input id="ch-re" type="email" placeholder="student@email.com" autocomplete="email">
+
+          <label>Password <span class="mut">(8+ chars, letters &amp; numbers)</span></label>
+          <input id="ch-rp" type="password" placeholder="Create password" autocomplete="new-password">
+
+          <div class="err" id="ch-reg-err" style="margin-bottom:10px"></div>
+
+          <button id="ch-reg-btn" onclick="doChallengeRegister('${code}')" style="width:100%;font-size:15px;padding:12px;font-weight:700;background:linear-gradient(135deg,var(--comp-coral),#ef4444)">
+            Create Account &amp; Start Challenge →
+          </button>
         </div>
-      </div>
-    </div>`;
+
+        <!-- Forgot Password Panel -->
+        <div id="ch-panel-forgot" style="display:none">
+          <div style="text-align:center;margin-bottom:14px">
+            <h3 style="margin:0 0 4px">🔑 Reset Your Password</h3>
+            <p class="mut" style="font-size:12.5px;margin:0">Enter your email to receive a 6-digit reset code.</p>
+          </div>
+
+          <div id="ch-forgot-step1">
+            <label>Registered Email</label>
+            <input id="ch-fe" type="email" placeholder="student@email.com">
+            <div class="err" id="ch-ferr" style="margin-bottom:10px"></div>
+            <button id="ch-fbtn1" onclick="reqChallengeForgot('${code}')" style="width:100%">
+              Send 6-Digit Code →
+            </button>
+          </div>
+
+          <div id="ch-forgot-step2" style="display:none">
+            <div class="tag tag-g" id="ch-fmsg" style="width:100%;padding:10px;margin-bottom:12px;border-radius:8px;text-align:center;display:block"></div>
+            <label>6-Digit Code</label>
+            <input id="ch-fcode" placeholder="Enter 6-digit code" maxlength="6" style="letter-spacing:4px;font-weight:700;font-size:18px;text-align:center">
+            <label>New Password (8+ chars, letters &amp; numbers)</label>
+            <input id="ch-fp" type="password" placeholder="Enter new password">
+            <label>Confirm Password</label>
+            <input id="ch-fp2" type="password" placeholder="Confirm new password">
+            <div class="err" id="ch-ferr2" style="margin-bottom:10px"></div>
+            <button id="ch-fbtn2" onclick="submitChallengeForgot('${code}')" style="width:100%;background:linear-gradient(135deg,var(--electric),#7c3aed)">
+              Reset Password &amp; Start Challenge →
+            </button>
+          </div>
+
+          <p class="mut" style="text-align:center;cursor:pointer;margin-top:14px" onclick="switchChallengeAuth('login')">
+            ← <span style="color:var(--b)">Back to Log In</span>
+          </p>
+        </div>
+
+        <!-- Optional Guest fallback -->
+        <div style="border-top:1px dashed var(--line);padding-top:14px;margin-top:16px;text-align:center">
+          <span class="mut" style="font-size:12px">Or play as temporary guest: </span>
+          <a href="#" onclick="showGuestInput();return false" style="font-size:12px;color:var(--electric);font-weight:600">Quick Guest Play</a>
+          <div id="ch-guest-box" style="display:none;margin-top:10px">
+            <div style="display:flex;gap:8px">
+              <input id="gname" placeholder="Enter your display name" style="margin:0">
+              <button onclick="startGuestChallengeDirect('${code}')" class="ghost sm" style="white-space:nowrap">Play as Guest →</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
   }
 }
 
@@ -2741,74 +3214,17 @@ function startGuestChallengeDirect(code) {
 }
 
 function launchChallengeQuiz(ch, name, isAuth) {
-  Q = {id: ch.code, title: 'Challenge: ' + ch.title, questions: ch.questions, off: false};
-  Qi = 0; Answers = []; SEQ = null;
-  window._guestChallengeCode = ch.code;
-  window._guestName = name;
-  renderQuestion();
-  window._origNextQ = nextQ;
-  window.nextQ = async () => {
-    const q = Q.questions[Qi]; let r;
-    if (q.type === 'match') r = [...document.querySelectorAll('.ms')].map(x=>x.value);
-    else if (q.type === 'sequence') r = SEQ;
-    else { const f = document.getElementById('fa'), s = document.querySelector('.opt.sel'); r = f ? f.value : (s ? s.textContent : ''); }
-    Answers.push({r, s: Math.round((Date.now()-t0)/1000)});
-    Qi++;
-    if (Qi < Q.questions.length) { renderQuestion(); return; }
-
-    try {
-      const headers = {'Content-Type': 'application/json'};
-      if (T) headers['Authorization'] = 'Bearer ' + T;
-      const resp = await fetch(`/api/challenge/${ch.code}/submit`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({answers: Answers, guest_name: name})
-      });
-      const x = await resp.json();
-      showResult(x);
-
-      // Fetch and display challenge standings
-      try {
-        const lb = await api(`challenge/${ch.code}/results`);
-        if (lb && lb.results && lb.results.length) {
-          app().insertAdjacentHTML('beforeend', `
-            <div class="card" style="max-width:600px;margin:24px auto">
-              <h3 style="margin:0 0 12px">🏆 Challenge Standings: ${esc(lb.title)}</h3>
-              <table style="width:100%">
-                <thead><tr><th>Rank</th><th>Participant</th><th>Score</th><th>Date</th></tr></thead>
-                <tbody>
-                  ${lb.results.map((r, i) => `
-                    <tr class="${(r.name === name) ? 'me' : ''}">
-                      <td><b>${rankIcon(i+1)}</b></td>
-                      <td><b>${esc(r.name)}</b></td>
-                      <td><b>${r.score}/${r.total}</b></td>
-                      <td class="mut">${esc(r.time)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-              <div style="display:flex;gap:10px;margin-top:16px">
-                <button onclick="home()" style="flex:1">🏠 Back to Home</button>
-                <button onclick="studyPage()" style="flex:1;background:linear-gradient(135deg,var(--ai-violet),#7c3aed)">✨ Create New Quiz</button>
-              </div>
-            </div>
-          `);
-        }
-      } catch {}
-
-      if (x.register_prompt && !T) {
-        app().insertAdjacentHTML('beforeend', `
-          <div class="card" style="max-width:600px;margin:16px auto;text-align:center;border:1.5px solid var(--electric-border)">
-            <h2>🎓 Save your score and join the ranks!</h2>
-            <p class="mut">Create a free account to keep your XP, challenge classmates and climb the national leaderboard.</p>
-            <button onclick="auth('register')" style="width:100%;background:linear-gradient(135deg,var(--electric),#7c3aed)">Create Free Account Now →</button>
-          </div>
-        `);
-      }
-    } catch(e) {
-      alert("Error submitting challenge: " + e.message);
-    }
+  Q = {
+    id: ch.code,
+    isChallenge: true,
+    challengeCode: ch.code,
+    guestName: name,
+    title: 'Challenge: ' + ch.title,
+    questions: ch.questions,
+    off: false
   };
+  Qi = 0; Answers = []; SEQ = null;
+  renderQuestion();
 }
 
 // ═══════════════════════════════ GUEST: PUBLIC QUIZ ══════════════════════════
@@ -3650,18 +4066,1078 @@ async function openDuelModal(subject, topic, targetUserId = null) {
 async function redeemTopic(subject, topic) {
   app().innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:40px">⚡</div><p style="margin-top:12px;font-weight:700">Generating Redemption Micro-Quiz for ${esc(topic)}…</p><p class="mut">Varied formats: MCQs, Match, Fill-in-the-blank, Sequence, True/False</p></div>`;
   const qz = await api('redemption', 'POST', {subject, topic}).catch(e=>{ alert(e.message); home(); });
-  if (qz && qz.questions) { Q = qz; ANS = []; CUR = 0; SECS = 0; startQuiz(); }
+  if (qz && qz.questions) { playQuiz(qz); }
 }
 
 async function startWarmup() {
   app().innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:40px">🔥</div><p style="margin-top:12px;font-weight:700">Generating 10-Question Daily Brain Warmup…</p><p class="mut">+25 Consistency XP &amp; Streak Multiplier on Completion</p></div>`;
   const qz = await api('warmup').catch(e=>{ alert(e.message); home(); });
-  if (qz && qz.questions) { Q = qz; ANS = []; CUR = 0; SECS = 0; startQuiz(); }
+  if (qz && qz.questions) { playQuiz(qz); }
 }
 
 async function playQuizById(qid) {
   const qz = await api(`quiz/${qid}`).catch(e=>{ alert(e.message); home(); });
-  if (qz && qz.questions) { Q = qz; ANS = []; CUR = 0; SECS = 0; startQuiz(); }
+  if (qz && qz.questions) { playQuiz(qz); }
+}
+
+
+// ═══════════════════════════════ OPTIMUS ORIEN: CURRICULUM HELPERS ════════════
+async function onCurriculumBoardChange(boardCode) {
+  const subWrap = document.getElementById('cur-subject-wrap');
+  const topWrap = document.getElementById('cur-topic-wrap');
+  if (!boardCode || boardCode === 'CUSTOM') {
+    if (subWrap) subWrap.innerHTML = '<input id="s" placeholder="e.g. Physics, Biology, Math">';
+    if (topWrap) topWrap.innerHTML = '<input id="t" placeholder="e.g. Organic Chemistry, Newton\'s Laws">';
+    return;
+  }
+  subWrap.innerHTML = '<span class="mut" style="font-size:13px">Loading subjects…</span>';
+  try {
+    const subjects = await api(`curriculum/subjects?board_code=${encodeURIComponent(boardCode)}`);
+    window._curriculumSubjects = subjects;
+    if (subjects.length) {
+      subWrap.innerHTML = `
+        <select id="s" onchange="onCurriculumSubjectChange(this.value)">
+          <option value="">Select Subject</option>
+          ${subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}
+        </select>`;
+    } else {
+      subWrap.innerHTML = '<input id="s" placeholder="e.g. Physics, Biology, Math">';
+    }
+  } catch(e) {
+    subWrap.innerHTML = '<input id="s" placeholder="e.g. Physics, Biology, Math">';
+  }
+}
+
+function onCurriculumSubjectChange(subjectName) {
+  const topWrap = document.getElementById('cur-topic-wrap');
+  const subjects = window._curriculumSubjects || [];
+  const found = subjects.find(s => s.name === subjectName);
+  if (found && found.chapters && found.chapters.length) {
+    topWrap.innerHTML = `
+      <select id="t">
+        ${found.chapters.map(c => `<option value="${esc(c.title)}">${esc(c.title)}</option>`).join('')}
+      </select>`;
+  } else {
+    topWrap.innerHTML = '<input id="t" placeholder="e.g. Enter topic name">';
+  }
+}
+
+async function genCurriculumQuiz() {
+  const gb = document.getElementById('gb'); if(gb) gb.disabled = true;
+  const err = document.getElementById('err'); if(err) err.textContent = '';
+  const board = val('cur-board');
+  const mode = val('cur-mode') || 'combined';
+  try {
+    const qz = await api('quiz/generate', 'POST', {
+      subject: val('s'),
+      topic: val('t'),
+      grade: val('gr') || (U ? U.grade : '10'),
+      difficulty: val('d'),
+      count: +val('q'),
+      notes: val('no'),
+      board_code: (board && board !== 'CUSTOM') ? board : '',
+      mode: mode
+    });
+    history.pushState(null, '', '/');
+    playQuiz(qz);
+  } catch(e) {
+    upgrade(err, e);
+    if(gb) gb.disabled = false;
+  }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: FEYNMAN ORAL DEFENSE ══════════
+let _feynmanRec = null;
+let _feynmanTranscribing = false;
+
+async function feynmanPage() {
+  if (!U) return auth();
+  PAGE = 'feynman';
+  history.pushState(null, '', '/feynman');
+
+  app().innerHTML = `
+    <div style="max-width:800px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="studyPage()">← Back to Study</button>
+        <h2 style="margin:0">🎙️ Teach-the-AI — Feynman Oral Defense Engine</h2>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--social-pink);margin-bottom:20px">
+        <div class="module-badge badge-ai" style="margin-bottom:8px">Socratic Oral Defense Mode</div>
+        <p class="mut" style="margin:0 0 16px;font-size:13.5px">
+          Master challenging concepts by defending them verbally to Orien AI. Explain the principles simply as if teaching someone with zero background. The AI evaluates factual accuracy, detects conceptual gaps, and awards Mastery XP.
+        </p>
+
+        <div class="row">
+          <div><label>Subject</label><input id="fn-sub" placeholder="e.g. Physics, Biology, Economics" value="Physics"></div>
+          <div><label>Concept / Law to Defend</label><input id="fn-top" placeholder="e.g. Newton's Third Law, Mitosis" value="Newton's Third Law"></div>
+        </div>
+
+        <div style="background:var(--card-hover);padding:14px 18px;border-radius:12px;border:1px solid var(--line);margin:12px 0 16px">
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px">🎙️ Speak Your Explanation (or Type Below):</div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button id="fn-rec-btn" onclick="toggleFeynmanSpeech()" style="background:linear-gradient(135deg,var(--social-pink),#be185d);font-weight:700">
+              🎤 Click to Speak
+            </button>
+            <span id="fn-rec-status" class="mut" style="font-size:12.5px">Microphone ready. Web Speech API active.</span>
+          </div>
+        </div>
+
+        <label>Oral Defense Transcript / Written Defense</label>
+        <textarea id="fn-transcript" rows="5" placeholder="Speak your explanation or type your concept breakdown here..."></textarea>
+
+        <div class="err" id="fn-err" style="margin-bottom:8px"></div>
+        <button id="fn-submit-btn" onclick="submitFeynmanDefense()" style="width:100%;font-size:15px;padding:12px;font-weight:700;background:linear-gradient(135deg,var(--electric),#7c3aed)">
+          Submit Defense to Orien AI →
+        </button>
+      </div>
+
+      <div id="fn-result-area"></div>
+    </div>
+  `;
+}
+
+function toggleFeynmanSpeech() {
+  const btn = document.getElementById('fn-rec-btn');
+  const status = document.getElementById('fn-rec-status');
+  const txt = document.getElementById('fn-transcript');
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    if (status) status.innerHTML = '<span style="color:var(--r)">Voice recognition not supported in this browser. Please type your explanation above.</span>';
+    return;
+  }
+
+  if (_feynmanTranscribing && _feynmanRec) {
+    _feynmanRec.stop();
+    _feynmanTranscribing = false;
+    if (btn) { btn.innerHTML = '🎤 Click to Speak'; btn.style.background = 'linear-gradient(135deg,var(--social-pink),#be185d)'; }
+    if (status) status.textContent = 'Voice stopped. Review transcript above.';
+    return;
+  }
+
+  try {
+    _feynmanRec = new SpeechRecognition();
+    _feynmanRec.continuous = true;
+    _feynmanRec.interimResults = true;
+    _feynmanRec.lang = 'en-US';
+
+    _feynmanRec.onstart = () => {
+      _feynmanTranscribing = true;
+      if (btn) { btn.innerHTML = '⏹️ Stop Speaking'; btn.style.background = 'linear-gradient(135deg,#ef4444,#dc2626)'; }
+      if (status) status.innerHTML = '<span style="color:var(--g)">🔴 Listening... speak clearly into your microphone!</span>';
+    };
+
+    _feynmanRec.onresult = (evt) => {
+      let finalStr = '';
+      for (let i = 0; i < evt.results.length; ++i) {
+        finalStr += evt.results[i][0].transcript + ' ';
+      }
+      if (txt && finalStr.trim()) txt.value = finalStr.trim();
+    };
+
+    _feynmanRec.onerror = (e) => {
+      if (status) status.textContent = 'Speech error: ' + e.error;
+      _feynmanTranscribing = false;
+      if (btn) { btn.innerHTML = '🎤 Click to Speak'; }
+    };
+
+    _feynmanRec.onend = () => {
+      _feynmanTranscribing = false;
+      if (btn) { btn.innerHTML = '🎤 Click to Speak'; }
+      if (status) status.textContent = 'Audio defense recorded. Ready to submit!';
+    };
+
+    _feynmanRec.start();
+  } catch(e) {
+    if (status) status.textContent = 'Unable to start speech recognition: ' + e.message;
+  }
+}
+
+async function submitFeynmanDefense() {
+  const sub = val('fn-sub').trim();
+  const top = val('fn-top').trim();
+  const transcript = val('fn-transcript').trim();
+  const errEl = document.getElementById('fn-err');
+  const btn = document.getElementById('fn-submit-btn');
+  const area = document.getElementById('fn-result-area');
+
+  if (!transcript || transcript.length < 15) {
+    if (errEl) errEl.textContent = 'Please provide a more detailed conceptual explanation (at least 15 characters).';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Orien AI Evaluating Conceptual Accuracy…';
+  if (errEl) errEl.textContent = '';
+
+  try {
+    const res = await api('feynman/evaluate', 'POST', {
+      concept: top,
+      explanation: transcript
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Submit Defense to Orien AI →';
+
+    const score = res.mastery_score || res.conceptual_score || 0;
+    const isMastered = score >= 75;
+    const color = isMastered ? 'var(--g)' : 'var(--r)';
+
+    area.innerHTML = `
+      <div class="card" style="box-shadow:var(--card-shadow-hover);border:2px solid ${color}">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <div class="module-badge ${isMastered ? 'badge-mastery' : 'badge-comp'}">
+              ${isMastered ? '🟢 CONCEPT MASTERED' : '🟡 CONCEPTUAL GAPS DETECTED'}
+            </div>
+            <h3 style="margin:4px 0">Evaluation for: ${esc(res.concept || top)}</h3>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:32px;font-weight:800;color:${color}">${score}/100</div>
+            <div class="mut" style="font-size:12px">Conceptual Rigor</div>
+          </div>
+        </div>
+
+        <div style="background:var(--card-hover);padding:14px;border-radius:10px;margin-bottom:14px;line-height:1.5">
+          <strong>Orien AI Critique:</strong><br>
+          ${esc(res.critique)}
+        </div>
+
+        ${res.xp_awarded ? `
+          <div class="tag tag-g" style="padding:8px 14px;font-size:13px;border-radius:8px;margin-bottom:14px;display:block">
+            ⚡ <b>+${res.xp_awarded} Mastery XP</b> awarded for sound conceptual articulation!
+          </div>
+        ` : ''}
+
+        <div style="background:var(--blue-bg);border:1px solid var(--blue-border);padding:14px;border-radius:10px;margin-bottom:16px">
+          <strong style="color:var(--electric)">Socratic Follow-Up Probe:</strong><br>
+          <span style="font-size:13.5px;color:var(--tx)">${esc(res.follow_up_question || res.followup_question || '')}</span>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button onclick="feynmanPage()" style="flex:1">Defend Another Concept →</button>
+          <button onclick="studyPage()" class="ghost" style="flex:1">Return to Study Hub</button>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = 'Submit Defense to Orien AI →';
+  }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: BRAIN SHIELD ═══════════════════
+async function brainShieldPage() {
+  if (!U) return auth();
+  PAGE = 'shield';
+  history.pushState(null, '', '/brain-shield');
+
+  app().innerHTML = `
+    <div style="max-width:850px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="studyPage()">← Back to Study</button>
+        <h2 style="margin:0">🛡️ Brain Shield &amp; Retention Intelligence</h2>
+      </div>
+      <div id="bs-body"><p class="mut">Calculating Ebbinghaus retention curves…</p></div>
+    </div>
+  `;
+
+  try {
+    const data = await api('brain_shield/status');
+    const score = (data.overall_retention != null) ? data.overall_retention : (data.shield_score || 100);
+    const records = data.fading_topics || data.all_topics || data.topics || [];
+
+    const badgeColor = score >= 85 ? 'badge-mastery' : score >= 70 ? 'badge-ai' : 'badge-comp';
+
+    document.getElementById('bs-body').innerHTML = `
+      <div class="card" style="border-top:3px solid var(--mastery-green);margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:16px">
+          <div>
+            <div class="module-badge ${badgeColor}" style="margin-bottom:6px">Ebbinghaus Forgetting Shield</div>
+            <h2 style="margin:0">Retention Integrity: <span style="color:var(--mastery-green)">${score}%</span></h2>
+            <div class="mut" style="font-size:13px">Active streak protection: <b>${U.streak || 1} days</b> · ${records.length} tracked concept nodes</div>
+          </div>
+          <div>
+            <button onclick="startBrainShieldRevision()" style="background:linear-gradient(135deg,var(--mastery-green),#059669);font-weight:700;font-size:14px;padding:12px 20px">
+              ⚡ Start 90-Sec Micro-Revision (+50 XP) →
+            </button>
+          </div>
+        </div>
+
+        <p class="mut" style="font-size:13px;margin:0 0 16px">
+          Brain Shield monitors your memory decay across all tested topics. Concepts naturally decay over time unless reinforced with high-yield micro-quizzes at optimal forgetting curve intervals.
+        </p>
+
+        <h3 style="margin:16px 0 10px">Memory Retention Status by Topic</h3>
+        ${records.length ? `
+          <table style="width:100%">
+            <thead><tr><th>Subject &amp; Topic</th><th>Retention Status</th><th>Interval</th><th>Action</th></tr></thead>
+            <tbody>
+              ${records.map(r => `
+                <tr>
+                  <td><b>${esc(r.subject)}</b> › ${esc(r.topic)}</td>
+                  <td>
+                    <span class="tag ${(r.retention || r.retention_score || 0) >= 80 ? 'tag-g' : (r.retention || r.retention_score || 0) >= 60 ? 'tag-y' : 'tag-r'}">
+                      ${r.retention || r.retention_score || 100}% ${(r.status || 'stable').toUpperCase()}
+                    </span>
+                  </td>
+                  <td class="mut">${r.days_ago || r.interval_days || 1}d ago</td>
+                  <td>
+                    <button class="ghost sm" onclick="redeemTopic('${esc(r.subject)}', '${esc(r.topic)}')">Micro-Quiz ⚡</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        ` : '<p class="mut">All knowledge nodes currently fully fortified at 100% retention.</p>'}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('bs-body').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function startBrainShieldRevision() {
+  app().innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:40px">🛡️</div><p style="margin-top:12px;font-weight:700">Generating 90-Second Brain Shield Micro-Quiz…</p><p class="mut">Reinforcing vulnerable memory nodes to prevent forgetting decay</p></div>`;
+  try {
+    const qz = await api('brain_shield/start', 'POST');
+    playQuiz(qz);
+  } catch(e) {
+    alert("Error loading brain shield quiz: " + e.message);
+    brainShieldPage();
+  }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: CONCEPT BRIDGES ════════════════
+async function conceptBridgesPage() {
+  if (!U) return auth();
+  PAGE = 'curriculum';
+  history.pushState(null, '', '/curriculum');
+
+  app().innerHTML = `
+    <div style="max-width:900px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="studyPage()">← Back to Study</button>
+        <h2 style="margin:0">🌉 Multi-Curriculum Concept Bridges</h2>
+      </div>
+      <div id="cb-body"><p class="mut">Loading curriculum concept bridges…</p></div>
+    </div>
+  `;
+
+  try {
+    const bridges = await api('curriculum/bridges');
+    document.getElementById('cb-body').innerHTML = `
+      <div class="card" style="border-top:3px solid var(--electric);margin-bottom:20px">
+        <div class="module-badge badge-ai" style="margin-bottom:8px">Cross-Curriculum Equivalency Engine</div>
+        <h2 style="margin:0 0 6px">Dual-Curriculum Concept Mapping</h2>
+        <p class="mut" style="margin:0 0 16px;font-size:13.5px">
+          Compare equivalent topics across international boards (e.g. IB Diploma ↔ Cambridge CIE ↔ US AP). Understand pedagogical depth differences and master both simultaneously.
+        </p>
+
+        <div class="grid" style="grid-template-columns:1fr">
+          ${bridges.map(b => `
+            <div style="background:var(--card-hover);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+                <div style="font-size:16px;font-weight:800;color:var(--tx)">
+                  🎓 ${esc(b.board_a)}: <b>${esc(b.concept_a)}</b> ↔ ${esc(b.board_b)}: <b>${esc(b.concept_b)}</b>
+                </div>
+                <div>
+                  <span class="tag tag-g" style="font-size:12px;font-weight:700">Equivalence: ${b.equivalence_score}%</span>
+                </div>
+              </div>
+
+              <div style="font-size:13.5px;color:var(--tx-sec);background:var(--blue-bg);padding:10px 14px;border-radius:10px;margin-bottom:12px;border:1px solid var(--blue-border)">
+                <strong>Key Curriculum Distinctions:</strong><br>
+                ${esc(b.depth_notes)}
+              </div>
+
+              <div style="display:flex;gap:10px;justify-content:flex-end">
+                <button onclick="startBridgeDrill('${esc(b.concept_a)}', '${esc(b.concept_b)}')" style="background:linear-gradient(135deg,var(--electric),#7c3aed);font-size:13px;padding:8px 16px">
+                  ⚡ Take Cross-Curriculum Bridge Drill →
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('cb-body').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function startBridgeDrill(conceptA, conceptB) {
+  try {
+    const qz = await api('quiz/generate', 'POST', {
+      subject: 'Science',
+      topic: `${conceptA} & ${conceptB} Comparison`,
+      grade: U.grade || '11',
+      difficulty: 'Hard',
+      count: 5
+    });
+    playQuiz(qz);
+  } catch(e) {
+    alert("Error launching bridge drill: " + e.message);
+  }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: SYNERGY DUOS ══════════════════
+async function synergyPage() {
+  if (!U) return auth();
+  PAGE = 'synergy';
+  history.pushState(null, '', '/synergy');
+
+  app().innerHTML = `
+    <div style="max-width:850px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="comm()">← Back to Community</button>
+        <h2 style="margin:0">🧬 Complementary Synergy Duos</h2>
+      </div>
+      <div id="syn-body"><p class="mut">Calculating peer synergy matrices…</p></div>
+    </div>
+  `;
+
+  try {
+    const [matches, active] = await Promise.all([
+      api('synergy/matches').catch(()=>[]),
+      api('synergy/active').catch(()=>null)
+    ]);
+
+    document.getElementById('syn-body').innerHTML = `
+      ${active ? `
+        <div class="card" style="background:linear-gradient(135deg,rgba(139,92,246,0.08),rgba(236,72,153,0.08));border:2px solid var(--electric-border);margin-bottom:20px">
+          <div class="module-badge badge-ai" style="margin-bottom:6px">Active Synergy Duo (1.5x Duo Boost)</div>
+          <h2 style="margin:0 0 6px">🤝 Paired with: ${esc(active.partner_name)}</h2>
+          <div class="mut" style="font-size:13px;margin-bottom:12px">
+            Country: <b>${esc(active.partner_country)}</b> · Complementary Fit: <b>${active.synergy_score}%</b>
+          </div>
+          <div style="background:var(--card);padding:12px 16px;border-radius:10px;margin-bottom:12px;border:1px solid var(--line)">
+            <div style="font-size:13px;font-weight:700">Daily Duo Quest:</div>
+            <div style="font-size:12.5px;color:var(--mut)">Complete 2 shared quizzes together today for +100 Synergy XP!</div>
+          </div>
+          <button onclick="comm('chat')" style="background:linear-gradient(135deg,var(--social-pink),#be185d);font-size:13px;padding:8px 16px">
+            💬 Open Duo Direct Chat
+          </button>
+        </div>
+      ` : ''}
+
+      <div class="card" style="border-top:3px solid var(--social-pink)">
+        <div class="module-badge badge-social" style="margin-bottom:8px">Strength ↔ Weakness Mutual Matching</div>
+        <h2 style="margin:0 0 6px">Recommended Synergy Partners</h2>
+        <p class="mut" style="margin:0 0 16px;font-size:13.5px">
+          Unlike random study pairs, Synergy Duos matches you with students where your academic strengths offset their learning gaps, and vice versa.
+        </p>
+
+        ${matches.length ? `
+          <div class="grid" style="grid-template-columns:1fr">
+            ${matches.map(m => `
+              <div style="background:var(--card-hover);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                  <div>
+                    <div style="font-size:16px;font-weight:700">${esc(m.name)}</div>
+                    <div class="mut" style="font-size:12px">Grade ${esc(m.grade)} · ${esc(m.country)} · Fit: <b style="color:var(--g)">${m.synergy_score}%</b></div>
+                    <div style="font-size:13px;color:var(--tx-sec);margin-top:4px">
+                      ✨ You teach: <b>${esc(m.you_teach)}</b> ↔ They teach: <b>${esc(m.they_teach)}</b>
+                    </div>
+                  </div>
+                  <button onclick="pairSynergy(${m.user_id})" style="background:linear-gradient(135deg,var(--electric),#7c3aed);font-size:13px;padding:8px 16px">
+                    🤝 Invite to Duo
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<p class="mut">Take a few more quizzes so the algorithm can map your strengths and weaknesses!</p>'}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('syn-body').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function pairSynergy(targetId) {
+  try {
+    await api('synergy/pair', 'POST', { target_user_id: targetId });
+    alert("Synergy Duo invitation sent!");
+    synergyPage();
+  } catch(e) { alert(e.message); }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: LIVE STUDY ROOMS ══════════════
+let _roomTimerInterval = null;
+let _roomTimerSeconds = 25 * 60;
+let _roomTimerRunning = false;
+
+async function studyRoomsPage() {
+  if (!U) return auth();
+  PAGE = 'rooms';
+  history.pushState(null, '', '/room/hub');
+
+  app().innerHTML = `
+    <div style="max-width:900px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="ghost sm" onclick="comm()">← Back</button>
+          <h2 style="margin:0">🎙️ Live Collaborative Study Rooms</h2>
+        </div>
+        <button onclick="createRoomModal()" style="background:linear-gradient(135deg,var(--electric),#7c3aed);font-weight:700">
+          ➕ Create Study Room
+        </button>
+      </div>
+      <div id="rooms-list"><p class="mut">Loading active study rooms…</p></div>
+    </div>
+  `;
+
+  try {
+    const rooms = await api('rooms');
+    document.getElementById('rooms-list').innerHTML = `
+      <div class="card">
+        <p class="mut" style="margin:0 0 16px">Join a live quiet focus room with synced Pomodoro timers, shared whiteboard notes, and the @OrienAI Socratic study assistant.</p>
+        ${rooms.length ? `
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+            ${rooms.map(r => `
+              <div class="tile blue" style="flex-direction:column;align-items:flex-start;gap:8px;padding:16px;cursor:pointer" onclick="roomView('${r.code}')">
+                <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+                  <span class="tag tag-b">${esc(r.subject || 'General')}</span>
+                  <span class="mut" style="font-size:12px">👥 ${r.member_count} studying</span>
+                </div>
+                <div style="font-size:16px;font-weight:700">${esc(r.name)}</div>
+                <div class="mut" style="font-size:12.5px">${esc(r.topic || 'Focus Session')}</div>
+                <button class="sm" style="width:100%;margin-top:6px" onclick="event.stopPropagation();roomView('${r.code}')">Enter Room →</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<p class="mut">No study rooms currently open. Create one above to invite friends!</p>'}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('rooms-list').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+function createRoomModal() {
+  const html = `
+    <div id="room-modal-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="card" style="max-width:440px;width:100%;box-shadow:var(--card-shadow-hover)">
+        <h2 style="margin:0 0 6px">🎙️ Create Study Room</h2>
+        <p class="mut" style="margin:0 0 14px;font-size:13px">Set up a focused collaborative workspace for you and your classmates.</p>
+
+        <label>Room Name</label>
+        <input id="crm-name" placeholder="e.g. Physics A-Level Sprint">
+
+        <label>Subject</label>
+        <input id="crm-sub" placeholder="e.g. Physics, Chemistry, Math">
+
+        <label>Topic</label>
+        <input id="crm-top" placeholder="e.g. Thermodynamics">
+
+        <div class="err" id="crm-err" style="margin-bottom:8px"></div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="ghost" style="flex:1" onclick="document.getElementById('room-modal-overlay').remove()">Cancel</button>
+          <button style="flex:1" onclick="doCreateRoom()">Create &amp; Enter →</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function doCreateRoom() {
+  const name = val('crm-name').trim();
+  const sub = val('crm-sub').trim();
+  const top = val('crm-top').trim();
+  const errEl = document.getElementById('crm-err');
+  if (!name) { if (errEl) errEl.textContent = 'Please enter a room name.'; return; }
+  try {
+    const res = await api('rooms/create', 'POST', { name, subject: sub, topic: top });
+    document.getElementById('room-modal-overlay')?.remove();
+    roomView(res.code);
+  } catch(e) {
+    if (errEl) errEl.textContent = e.message;
+  }
+}
+
+async function roomView(code) {
+  if (!U) return auth();
+  PAGE = 'room';
+  history.pushState(null, '', `/room/${code}`);
+
+  app().innerHTML = `
+    <div style="max-width:960px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="studyRoomsPage()">← Leave Room</button>
+        <div style="font-size:13px" class="mut">Room Code: <b style="letter-spacing:1px;color:var(--tx)">${esc(code)}</b></div>
+      </div>
+      <div id="room-content"><p class="mut">Entering room…</p></div>
+    </div>
+  `;
+
+  try {
+    const room = await api(`rooms/${code}`);
+    window._activeRoom = room;
+
+    app().innerHTML = `
+      <div style="max-width:960px;margin:0 auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="ghost sm" onclick="studyRoomsPage()">← Leave Room</button>
+            <h2 style="margin:0">🎙️ ${esc(room.name)}</h2>
+          </div>
+          <span class="tag tag-b">${esc(room.subject || 'Focus')}</span>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:18px">
+          <!-- Left: Pomodoro Timer & Shared Whiteboard -->
+          <div>
+            <!-- Pomodoro Card -->
+            <div class="card" style="text-align:center;margin-bottom:18px">
+              <div class="module-badge badge-ai" style="margin-bottom:6px">Focus Pomodoro</div>
+              <div id="room-timer-display" style="font-size:42px;font-weight:800;letter-spacing:2px;color:var(--electric)">25:00</div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+                <button id="pomo-toggle" class="sm" onclick="toggleRoomTimer()">▶ Start Focus</button>
+                <button class="ghost sm" onclick="resetRoomTimer()">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Collaborative Whiteboard / Shared Notes Pad -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <h3 style="margin:0">📝 Shared Notes &amp; Formulas</h3>
+                <button class="sm ghost" onclick="saveRoomNotes('${code}')">Save 💾</button>
+              </div>
+              <textarea id="room-notes" rows="8" placeholder="Type shared formulas, key concepts, or equations...">${esc(room.whiteboard_notes || '')}</textarea>
+            </div>
+          </div>
+
+          <!-- Right: Live Chat with @OrienAI Assistant -->
+          <div class="card" style="display:flex;flex-direction:column;height:480px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h3 style="margin:0">💬 Room Chat</h3>
+              <span class="mut" style="font-size:11px">Tip: tag <b>@OrienAI</b> for instant help</span>
+            </div>
+
+            <div id="room-chat-msgs" style="flex:1;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--input-bg)">
+              ${(room.chat_history || []).map(m => `
+                <div style="margin-bottom:8px;font-size:13px">
+                  <b style="color:${m.sender==='@OrienAI'?'var(--electric)':'var(--tx)'}">${esc(m.sender)}:</b>
+                  <span>${esc(m.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="display:flex;gap:8px">
+              <input id="room-chat-inp" placeholder="Type message or ask @OrienAI..." style="margin:0" onkeydown="if(event.key==='Enter')sendRoomMsg('${code}')">
+              <button onclick="sendRoomMsg('${code}')" class="sm">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('room-content').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
+
+function toggleRoomTimer() {
+  const btn = document.getElementById('pomo-toggle');
+  if (_roomTimerRunning) {
+    clearInterval(_roomTimerInterval);
+    _roomTimerRunning = false;
+    if (btn) btn.textContent = '▶ Resume Focus';
+  } else {
+    _roomTimerRunning = true;
+    if (btn) btn.textContent = '⏸ Pause';
+    _roomTimerInterval = setInterval(() => {
+      _roomTimerSeconds--;
+      const m = Math.floor(_roomTimerSeconds / 60);
+      const s = _roomTimerSeconds % 60;
+      const el = document.getElementById('room-timer-display');
+      if (el) el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if (_roomTimerSeconds <= 0) {
+        clearInterval(_roomTimerInterval);
+        _roomTimerRunning = false;
+        alert("Pomodoro session completed! Take a 5-minute break.");
+        resetRoomTimer();
+      }
+    }, 1000);
+  }
+}
+
+function resetRoomTimer() {
+  clearInterval(_roomTimerInterval);
+  _roomTimerRunning = false;
+  _roomTimerSeconds = 25 * 60;
+  const el = document.getElementById('room-timer-display');
+  if (el) el.textContent = '25:00';
+  const btn = document.getElementById('pomo-toggle');
+  if (btn) btn.textContent = '▶ Start Focus';
+}
+
+async function saveRoomNotes(code) {
+  const notes = val('room-notes');
+  try {
+    await api(`rooms/${code}/whiteboard`, 'POST', { notes });
+    alert("Shared notes saved!");
+  } catch(e) { alert(e.message); }
+}
+
+async function sendRoomMsg(code) {
+  const inp = document.getElementById('room-chat-inp');
+  const txt = inp ? inp.value.trim() : '';
+  if (!txt) return;
+  inp.value = '';
+
+  const chatArea = document.getElementById('room-chat-msgs');
+  if (chatArea) {
+    chatArea.insertAdjacentHTML('beforeend', `
+      <div style="margin-bottom:8px;font-size:13px">
+        <b>${esc(U.name)}:</b> <span>${esc(txt)}</span>
+      </div>
+    `);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  try {
+    const res = await api(`rooms/${code}/chat`, 'POST', { text: txt });
+    if (res && res.ai_reply && chatArea) {
+      chatArea.insertAdjacentHTML('beforeend', `
+        <div style="margin-bottom:8px;font-size:13px;background:var(--blue-bg);padding:6px 10px;border-radius:8px">
+          <b style="color:var(--electric)">@OrienAI:</b> <span>${esc(res.ai_reply)}</span>
+        </div>
+      `);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+  } catch(e) { alert(e.message); }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: BOUNTY MARKETPLACE ════════════
+async function bountyMarketPage() {
+  if (!U) return auth();
+  PAGE = 'bounty';
+  history.pushState(null, '', '/bounty');
+
+  app().innerHTML = `
+    <div style="max-width:900px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <h2 style="margin:0">💰 XP Bounty Q&amp;A Marketplace</h2>
+        <button onclick="createBountyModal()" style="background:linear-gradient(135deg,var(--streak-gold),#ea580c);font-weight:700">
+          ➕ Post Question with XP Bounty
+        </button>
+      </div>
+      <div id="bounty-list"><p class="mut">Loading active academic bounties…</p></div>
+    </div>
+  `;
+
+  try {
+    const questions = await api('bounty/questions');
+    document.getElementById('bounty-list').innerHTML = `
+      <div class="card">
+        <p class="mut" style="margin:0 0 16px">Earn XP by helping global students solve difficult academic problems. Post bounties to crowdsource high-quality step-by-step solutions.</p>
+        ${questions.length ? `
+          <div class="grid" style="grid-template-columns:1fr">
+            ${questions.map(q => `
+              <div style="background:var(--card-hover);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;cursor:pointer" onclick="bountyDetail(${q.id})">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+                  <span class="tag tag-b">${esc(q.subject)}</span>
+                  <span class="tag tag-y" style="font-weight:800">⚡ ${q.bounty_xp} XP Bounty</span>
+                </div>
+                <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(q.title)}</div>
+                <div class="mut" style="font-size:12.5px">${esc(q.author_name)} · ${q.solutions_count} solutions · ${q.status.toUpperCase()}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<p class="mut">No open questions right now. Be the first to post a question!</p>'}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('bounty-list').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+function createBountyModal() {
+  const html = `
+    <div id="bounty-modal-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="card" style="max-width:480px;width:100%;box-shadow:var(--card-shadow-hover)">
+        <h2 style="margin:0 0 6px">💰 Post Bounty Question</h2>
+        <p class="mut" style="margin:0 0 14px;font-size:13px">Stake XP from your balance to incentivize verified solutions.</p>
+
+        <label>Subject</label>
+        <input id="bmq-sub" placeholder="e.g. Physics, Chemistry, Math">
+
+        <label>Question Title</label>
+        <input id="bmq-title" placeholder="e.g. How to derive Doppler effect equation?">
+
+        <label>Detailed Question Details</label>
+        <textarea id="bmq-body" rows="4" placeholder="Explain the specific step you are stuck on..."></textarea>
+
+        <label>Bounty XP Stake (50–500 XP)</label>
+        <input id="bmq-xp" type="number" value="100" min="50" max="500">
+
+        <div class="err" id="bmq-err" style="margin-bottom:8px"></div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="ghost" style="flex:1" onclick="document.getElementById('bounty-modal-overlay').remove()">Cancel</button>
+          <button style="flex:1" onclick="doCreateBounty()">Post Question →</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function doCreateBounty() {
+  const sub = val('bmq-sub').trim();
+  const title = val('bmq-title').trim();
+  const body = val('bmq-body').trim();
+  const bounty_xp = +val('bmq-xp');
+  const errEl = document.getElementById('bmq-err');
+  if (!title || !body) { if (errEl) errEl.textContent = 'Please enter both title and details.'; return; }
+  try {
+    await api('bounty/create', 'POST', { subject: sub, title, body, bounty_xp });
+    document.getElementById('bounty-modal-overlay')?.remove();
+    bountyMarketPage();
+  } catch(e) { if (errEl) errEl.textContent = e.message; }
+}
+
+async function bountyDetail(qid) {
+  if (!U) return auth();
+  PAGE = 'bounty';
+
+  app().innerHTML = `
+    <div style="max-width:850px;margin:0 auto">
+      <button class="ghost sm" onclick="bountyMarketPage()" style="margin-bottom:14px">← Back to Bounties</button>
+      <div id="bd-content"><p class="mut">Loading question details…</p></div>
+    </div>
+  `;
+
+  try {
+    const q = await api(`bounty/question/${qid}`);
+    document.getElementById('bd-content').innerHTML = `
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <span class="tag tag-b">${esc(q.subject)}</span>
+          <span class="tag tag-y" style="font-weight:800">⚡ ${q.bounty_xp} XP Bounty</span>
+        </div>
+        <h2 style="margin:0 0 10px">${esc(q.title)}</h2>
+        <p style="line-height:1.6;font-size:14.5px;color:var(--tx)">${esc(q.body)}</p>
+        <div class="mut" style="font-size:12px;border-top:1px dashed var(--line);padding-top:10px;margin-top:14px">
+          Asked by: <b>${esc(q.author_name)}</b> · Status: ${esc(q.status.toUpperCase())}
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <h3>Submit Your Solution</h3>
+        <textarea id="bsol-text" rows="4" placeholder="Provide step-by-step mathematical or conceptual explanation..."></textarea>
+        <button onclick="submitBountySolution(${qid})" style="margin-top:8px">Submit Solution for Bounty →</button>
+      </div>
+
+      <div class="card">
+        <h3>Solutions (${(q.solutions || []).length})</h3>
+        ${(q.solutions || []).length ? q.solutions.map(s => `
+          <div style="background:var(--card-hover);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <b>${esc(s.solver_name)}</b>
+              ${s.accepted ? '<span class="tag tag-g">ACCEPTED SOLUTION 🏆</span>' : (q.author_id === U.id ? `<button class="sm" onclick="acceptBountySolution(${s.id})">Accept Solution ⚡</button>` : '')}
+            </div>
+            <p style="margin:0;font-size:13.5px;line-height:1.5">${esc(s.body)}</p>
+          </div>
+        `).join('') : '<p class="mut">No solutions yet. Be the first to answer and claim the XP bounty!</p>'}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('bd-content').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
+
+async function submitBountySolution(qid) {
+  const body = val('bsol-text').trim();
+  if (!body) { alert('Please enter your solution steps.'); return; }
+  try {
+    await api(`bounty/question/${qid}/solve`, 'POST', { body });
+    alert("Solution submitted!");
+    bountyDetail(qid);
+  } catch(e) { alert(e.message); }
+}
+
+async function acceptBountySolution(sid) {
+  try {
+    await api(`bounty/solution/${sid}/accept`, 'POST');
+    alert("Solution accepted! XP bounty transferred to the solver.");
+    bountyMarketPage();
+  } catch(e) { alert(e.message); }
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: EXAM SIMULATOR ════════════════
+async function examSimulatorPage() {
+  if (!U) return auth();
+  PAGE = 'exam_simulator';
+  history.pushState(null, '', '/exam-simulator');
+
+  app().innerHTML = `
+    <div style="max-width:850px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="studyPage()">← Back to Study</button>
+        <h2 style="margin:0">📊 Predictive Exam Readiness &amp; Grade Simulator</h2>
+      </div>
+      <div id="sim-body"><p class="mut">Calculating predictive examination models…</p></div>
+    </div>
+  `;
+
+  try {
+    const data = await api('exam_simulator/projections');
+    document.getElementById('sim-body').innerHTML = `
+      <div class="card" style="border-top:3px solid var(--electric);margin-bottom:20px">
+        <div class="module-badge badge-ai" style="margin-bottom:8px">Predictive Examination Intelligence</div>
+        <h2 style="margin:0 0 6px">Current Projected Examination Readiness</h2>
+        <p class="mut" style="margin:0 0 16px;font-size:13.5px">
+          Based on your historical accuracy, cognitive error profiles, and spaced repetition retention integrity.
+        </p>
+
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px">
+          <div style="background:var(--card-hover);padding:14px;border-radius:12px;text-align:center;border:1px solid var(--line)">
+            <div class="mut" style="font-size:12px">Cambridge Assessment</div>
+            <div style="font-size:32px;font-weight:800;color:var(--electric)">${esc(data.cambridge_grade || 'A')}</div>
+            <div style="font-size:11px" class="mut">Predicted Grade</div>
+          </div>
+          <div style="background:var(--card-hover);padding:14px;border-radius:12px;text-align:center;border:1px solid var(--line)">
+            <div class="mut" style="font-size:12px">IB Diploma</div>
+            <div style="font-size:32px;font-weight:800;color:var(--mastery-green)">${data.ib_points || 6}/7</div>
+            <div style="font-size:11px" class="mut">Predicted Score</div>
+          </div>
+          <div style="background:var(--card-hover);padding:14px;border-radius:12px;text-align:center;border:1px solid var(--line)">
+            <div class="mut" style="font-size:12px">SAT Subject Score</div>
+            <div style="font-size:32px;font-weight:800;color:var(--streak-gold)">${data.sat_score || 720}</div>
+            <div style="font-size:11px" class="mut">Out of 800</div>
+          </div>
+        </div>
+
+        <div style="background:var(--blue-bg);border:1.5px solid var(--blue-border);padding:18px 20px;border-radius:14px">
+          <div style="font-weight:800;font-size:15px;margin-bottom:8px">🎯 Interactive "What-If" Mastery Slider</div>
+          <p class="mut" style="font-size:13px;margin:0 0 14px">Drag the slider to project what happens to your exam score if you improve weak topics from current level to target mastery:</p>
+
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+            <span class="mut" style="font-size:13px">Target Topic Mastery:</span>
+            <input type="range" id="sim-slider" min="50" max="100" value="${data.current_mastery || 75}" oninput="onSimSliderChange(this.value)" style="flex:1">
+            <b id="sim-slider-val" style="font-size:16px;color:var(--electric)">${data.current_mastery || 75}%</b>
+          </div>
+
+          <div id="sim-result-box" style="font-size:13.5px;color:var(--tx);font-weight:600">
+            Slide to calculate projected exam outcome.
+          </div>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('sim-body').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function onSimSliderChange(val) {
+  document.getElementById('sim-slider-val').textContent = val + '%';
+  try {
+    const res = await api('exam_simulator/simulate', 'POST', { target_mastery: +val });
+    document.getElementById('sim-result-box').innerHTML = `
+      📈 With <b>${val}%</b> target topic mastery, your projected Cambridge grade climbs to <b style="color:var(--electric)">${res.projected_cambridge}</b>, IB Score to <b style="color:var(--mastery-green)">${res.projected_ib}/7</b>, and SAT to <b style="color:var(--streak-gold)">${res.projected_sat}</b>!
+    `;
+  } catch {}
+}
+
+// ═══════════════════════════════ OPTIMUS ORIEN: SKILL PASSPORT ═════════════════
+async function skillPassportPage() {
+  if (!U) return auth();
+  PAGE = 'passport';
+  history.pushState(null, '', '/passport');
+
+  app().innerHTML = `
+    <div style="max-width:850px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="ghost sm" onclick="home()">← Back</button>
+        <h2 style="margin:0">🎓 W3C-Aligned Cryptographic Skill Passport</h2>
+      </div>
+      <div id="sp-body"><p class="mut">Retrieving cryptographically signed credentials…</p></div>
+    </div>
+  `;
+
+  try {
+    const creds = await api('passport/credentials');
+    document.getElementById('sp-body').innerHTML = `
+      <div class="card" style="border-top:3px solid var(--streak-gold);margin-bottom:20px">
+        <div class="module-badge badge-rewards" style="margin-bottom:8px">W3C Verifiable Credentials Standard</div>
+        <h2 style="margin:0 0 6px">Verified Academic Credentials</h2>
+        <p class="mut" style="margin:0 0 16px;font-size:13.5px">
+          Every milestone, competition victory, and concept mastery badge is cryptographically signed using SHA-256 HMAC for seamless international university and employer verification.
+        </p>
+
+        <div class="grid" style="grid-template-columns:1fr">
+          ${creds.map(c => `
+            <div style="background:var(--card-hover);border:1.5px solid var(--electric-border);border-radius:14px;padding:18px 20px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+                <div style="font-size:17px;font-weight:800;color:var(--tx)">🎖️ ${esc(c.title)}</div>
+                <span class="tag tag-g" style="font-weight:700">✓ Cryptographically Signed</span>
+              </div>
+              <div class="mut" style="font-size:12.5px;margin-bottom:10px">
+                Issued to: <b>${esc(c.student_name)}</b> · Subject: <b>${esc(c.subject)}</b> · Issued: ${esc(c.issue_date)}
+              </div>
+              <div style="background:var(--input-bg);padding:8px 12px;border-radius:8px;font-family:monospace;font-size:11px;color:var(--tx-sec);overflow-x:auto;margin-bottom:12px">
+                Signature: ${esc(c.signature_hash)}
+              </div>
+              <div style="display:flex;gap:10px;justify-content:flex-end">
+                <button class="sm ghost" onclick="copyLink('/passport/verify/${c.credential_id}')">📋 Copy Verify Link</button>
+                <button class="sm" onclick="window.open('/passport/verify/${c.credential_id}','_blank')">Public Verification Page →</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('sp-body').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function verifyPassportCert(cid) {
+  renderNav();
+  app().innerHTML = `
+    <div class="card" style="max-width:580px;margin:40px auto;box-shadow:var(--card-shadow-hover)">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:42px;margin-bottom:8px">🎓</div>
+        <div class="module-badge badge-mastery" style="margin-bottom:6px">W3C Cryptographic Verification</div>
+        <h2 style="margin:0 0 6px">Verifiable Academic Credential</h2>
+      </div>
+      <div id="vpc-content"><p class="mut" style="text-align:center">Validating cryptographic hash against ledger…</p></div>
+    </div>
+  `;
+
+  try {
+    const d = await api(`passport/verify/${cid}`);
+    document.getElementById('vpc-content').innerHTML = `
+      <div style="background:var(--green-bg);border:1.5px solid var(--green-border);padding:16px;border-radius:12px;margin-bottom:16px;text-align:center">
+        <div style="font-size:24px;font-weight:800;color:var(--green-tx);margin-bottom:4px">✓ Authenticity Verified</div>
+        <div style="font-size:13px;color:var(--green-tx)">This credential is authentic and tamper-proof.</div>
+      </div>
+
+      <table style="width:100%;margin-bottom:16px">
+        <tr><td class="mut">Title</td><td><b>${esc(d.title)}</b></td></tr>
+        <tr><td class="mut">Student</td><td><b>${esc(d.student_name)}</b></td></tr>
+        <tr><td class="mut">Subject</td><td>${esc(d.subject)}</td></tr>
+        <tr><td class="mut">Issuing Authority</td><td><b>Optimus Orien Academic Council</b></td></tr>
+        <tr><td class="mut">Issued Date</td><td>${esc(d.issue_date)}</td></tr>
+      </table>
+
+      <div class="mut" style="font-size:11px;word-break:break-all;background:var(--input-bg);padding:10px;border-radius:8px">
+        <b>Cryptographic Signature:</b><br>${esc(d.signature_hash)}
+      </div>
+
+      <button onclick="home()" style="width:100%;margin-top:16px">Go to LearnHub Home</button>
+    `;
+  } catch(e) {
+    document.getElementById('vpc-content').innerHTML = `
+      <div class="err" style="text-align:center;padding:16px">
+        ❌ Credential could not be verified: ${esc(e.message)}
+      </div>
+      <button onclick="home()" style="width:100%;margin-top:12px">Go to Home</button>
+    `;
+  }
 }
 
 // ═══════════════════════════════ THEME HELPER ═════════════════════════════════
